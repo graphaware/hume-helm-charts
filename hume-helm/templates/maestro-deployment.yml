@@ -80,9 +80,26 @@ spec:
                   key: {{ .secretKeyRef }}
             {{- end }}
             {{- end }}
-            {{- with (index .Values.maestro "azure-openai").apiKey }}
-            {{- if and .secretKeyName .secretKeyRef }}
+            {{- $llm := include "hume.maestroLlm" . | fromYaml }}
+            {{- if and $llm.azureApiKeySecretName $llm.azureApiKeySecretKey }}
             - name: maestro.azure-openai.api-key
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $llm.azureApiKeySecretName }}
+                  key: {{ $llm.azureApiKeySecretKey }}
+            {{- end }}
+            {{- with .Values.maestro.deepRead.neo4j.password }}
+            {{- if and $.Values.maestro.deepRead.enabled .secretKeyName .secretKeyRef }}
+            - name: maestro.deep-read.neo4j.password
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .secretKeyName }}
+                  key: {{ .secretKeyRef }}
+            {{- end }}
+            {{- end }}
+            {{- with .Values.maestro.embeddings.azureOpenai.apiKey }}
+            {{- if and .secretKeyName .secretKeyRef }}
+            - name: maestro.embeddings.azure-openai.api-key
               valueFrom:
                 secretKeyRef:
                   name: {{ .secretKeyName }}

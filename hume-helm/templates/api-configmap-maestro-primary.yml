@@ -1,5 +1,16 @@
 {{- /* only created when the API uses the chart's own agent ConfigMap, not a user-supplied one */}}
 {{- if and .Values.maestro.enabled (eq (include "hume.maestroPrimaryConfigMapName" .) (include "hume.maestroChartPrimaryConfigMapName" .)) }}
+{{- $agent := .Values.maestro.agent | default dict }}
+{{- $impl := $agent.implementation | default "MAESTRO" | upper }}
+{{- if not (has $impl (list "MAESTRO" "CUSTOM")) }}
+{{- fail (printf "maestro.agent.implementation must be MAESTRO or CUSTOM, got %q" $agent.implementation) }}
+{{- end }}
+{{- $connect := $agent.connectTimeoutMs | default 500 | int }}
+{{- $read := $agent.readTimeoutMs | default 1000 | int }}
+{{- $budget := $agent.asyncResultTimeoutMs | default 2000 | int }}
+{{- if and (eq $impl "MAESTRO") (ge (add $connect $read) $budget) }}
+{{- fail (printf "maestro.agent.connectTimeoutMs + readTimeoutMs (%d) must stay below maestro.agent.asyncResultTimeoutMs (%d): otherwise Hume API answers 504 while the call keeps holding a thread" (add $connect $read) $budget) }}
+{{- end }}
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -15,6 +26,18 @@ metadata:
 data:
   hume.feature.maestro.enabled: 'true'
   hume.maestro.agent.main.key: 'main'
-  hume.maestro.agent.main.name: 'maestro'
+  hume.maestro.agent.main.name: {{ $agent.name | default "Maestro" | quote }}
+  hume.maestro.default.agent: 'main'
+  {{- if eq $impl "MAESTRO" }}
+  # asynchronous protocol: the agent has no uri, Hume API reaches Maestro through the client whose instance matches the key
+  hume.maestro.agent.main.implementation: 'MAESTRO'
+  hume.maestro.clients.main.instance: 'main'
+  hume.maestro.clients.main.uri: "http://{{ include "hume-helm.fullname" . }}-maestro:{{ .Values.maestro.port }}"
+  hume.maestro.clients.main.connectTimeoutMs: {{ $connect | quote }}
+  hume.maestro.clients.main.readTimeoutMs: {{ $read | quote }}
+  hume.maestro.async.async-result-timeout-ms: {{ $budget | quote }}
+  {{- else }}
+  # legacy synchronous agent on Maestro's /chat endpoint (no Deep Read, no intent selector)
   hume.maestro.agent.main.uri: "http://{{ include "hume-helm.fullname" . }}-maestro:{{ .Values.maestro.port }}/chat"
+  {{- end }}
 {{- end }}

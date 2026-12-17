@@ -1,0 +1,11 @@
+# Deep Read without its Neo4j settings would stop Maestro from starting.
+# expect-fail: maestro.deepRead.neo4j.uri is required
+api:
+  remoteApi:
+    enabled: true
+postgresqlMaestro:
+  enabled: true
+maestro:
+  enabled: true
+  deepRead:
+    enabled: true

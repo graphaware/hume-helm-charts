@@ -311,7 +311,7 @@ kubectl logs deployment/hume-maestro -n hume | tail -50
 
 - `remoteApi.enabled: false` — Maestro requires the Remote API. Set `api.remoteApi.enabled: true`.
 - Wrong LLM credentials — Check OpenAI key or Azure OpenAI endpoint/deployment name.
-- Ollama not reachable — Verify `maestro.ollama.base-url` points to a running Ollama instance.
+- Ollama not reachable — Verify `maestro.ollama.baseUrl` points to a running Ollama instance.
 
 **Verify provider connectivity:**
 

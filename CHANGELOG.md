@@ -1,5 +1,9 @@
 # 3.3.0
 
+- Maestro is registered on Hume API as an asynchronous `MAESTRO` agent by default, which Deep Read and the intent selector need. Configure it under `maestro.agent`; the chart refuses client timeouts that do not fit `asyncResultTimeoutMs`. For Hume API older than 3.3, set `maestro.agent.implementation: CUSTOM` to keep the synchronous `/chat` agent.
+- Maestro values renamed to camelCase: `maestro.ollama.baseUrl`, `maestro.azureOpenai.*`, `maestro.logLlmRequests`. The old hyphenated keys still work and win when set; the install notes list any still in use.
+- Optional Deep Read support under `maestro.deepRead` (off by default) and shared embedding provider connections under `maestro.embeddings`. The chart refuses to render Deep Read with incomplete Neo4j or embedding settings.
+- Maestro is pointed at Hume Media (`api.media.uri`, `media.security.apiKey`), which it uses to check workspace access before every query. Without it every query failed. Maestro now requires `api.media.enabled`.
 - [Breaking change]: Maestro 3.3 requires PostgreSQL. Enable `postgresqlMaestro.enabled` or configure `customMaestroPostgresql`; the chart fails to render when Maestro is enabled without either.
 - The Maestro agent ConfigMap is now prefixed with the release fullname (`hume-api-maestro-primary-configmap` by default) so several releases can share a namespace. `maestro.primaryConfigMapRef` now defaults to empty; the old value `api-maestro-primary-configmap` is still accepted and means the chart's own ConfigMap.
 - The Maestro Service now defaults to `ClusterIP` instead of `NodePort`: only Hume API calls Maestro. Set `maestro.service.type: NodePort` to keep the previous behaviour.

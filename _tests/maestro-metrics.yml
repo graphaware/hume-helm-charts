@@ -3,6 +3,13 @@
 # expect: Service/hume-maestro-metrics
 # expect: ServiceMonitor/hume-maestro-service-monitor
 # expect: ConfigMap/hume-api-maestro-primary-configmap
+# Defaults: asynchronous MAESTRO agent, Deep Read off, Maestro pointed at Hume Media.
+# expect-text: hume.maestro.agent.main.implementation: 'MAESTRO'
+# expect-text: hume.maestro.clients.main.uri: "http://hume-maestro:8090"
+# expect-text: hume.maestro.async.async-result-timeout-ms: "2000"
+# expect-text: maestro.deep-read.enabled: "false"
+# expect-text: hume.media.uri: "http://hume-media:8008"
+# expect-no-text: hume-maestro:8090/chat
 api:
   remoteApi:
     enabled: true

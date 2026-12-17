@@ -92,3 +92,39 @@ files that copied the old default keep working.
 {{ $ref }}
 {{- end -}}
 {{- end -}}
+
+{{/*
+Maestro LLM provider settings, resolved from the camelCase keys with fallback to the
+pre-3.3 hyphenated ones (ollama.base-url, azure-openai.*, log-llm-requests). The chart
+defaults only carry the camelCase keys, so a legacy key can only come from a user override,
+and it wins when set. Returns YAML: use with fromYaml.
+*/}}
+{{- define "hume.maestroLlm" -}}
+{{- $m := .Values.maestro -}}
+{{- $ollama := $m.ollama | default dict -}}
+{{- $az := $m.azureOpenai | default dict -}}
+{{- $azLegacy := index $m "azure-openai" | default dict -}}
+{{- $azKey := $az.apiKey | default dict -}}
+{{- $azKeyLegacy := $azLegacy.apiKey | default dict -}}
+{{- $log := $m.logLlmRequests | default false -}}
+{{- if hasKey $m "log-llm-requests" }}{{ $log = index $m "log-llm-requests" }}{{ end -}}
+ollamaBaseUrl: {{ index $ollama "base-url" | default $ollama.baseUrl | default "" | quote }}
+azureDeploymentName: {{ ($azLegacy.deployment | default dict).name | default ($az.deployment | default dict).name | default "" | quote }}
+azureEndpoint: {{ $azLegacy.endpoint | default $az.endpoint | default "" | quote }}
+azureApiKeySecretName: {{ $azKeyLegacy.secretKeyName | default $azKey.secretKeyName | default "" | quote }}
+azureApiKeySecretKey: {{ $azKeyLegacy.secretKeyRef | default $azKey.secretKeyRef | default "" | quote }}
+logLlmRequests: {{ $log | toString | quote }}
+{{- end -}}
+
+{{/*
+Deprecated Maestro value keys found in the user's values, one per line.
+*/}}
+{{- define "hume.maestroDeprecatedKeys" -}}
+{{- $m := .Values.maestro -}}
+{{- if hasKey ($m.ollama | default dict) "base-url" }}maestro.ollama.base-url -> maestro.ollama.baseUrl
+{{ end -}}
+{{- if hasKey $m "azure-openai" }}maestro.azure-openai -> maestro.azureOpenai
+{{ end -}}
+{{- if hasKey $m "log-llm-requests" }}maestro.log-llm-requests -> maestro.logLlmRequests
+{{ end -}}
+{{- end -}}

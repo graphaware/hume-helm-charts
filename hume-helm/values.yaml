@@ -316,19 +316,58 @@ maestro:
     provider: 'ollama'
   # provider specific settings
   ollama:
-    base-url: ''
+    baseUrl: ''    # e.g. http://ollama:11434
   openai:
     apiKey:
       secretKeyName: ''
       secretKeyRef: ''
-  azure-openai:
+  azureOpenai:
     deployment:
       name: ''
     endpoint: ''
     apiKey:
       secretKeyName: ''
       secretKeyRef: ''
-  log-llm-requests: 'false'
+  # Log every LLM request and response. For troubleshooting only, never in production.
+  logLlmRequests: false
+  # How Hume API registers this Maestro as its "main" agent, in the chart's agent ConfigMap.
+  agent:
+    # MAESTRO: asynchronous protocol, required for Deep Read and the intent selector (Hume 3.3+).
+    # CUSTOM: legacy synchronous /chat endpoint, for Hume API versions older than 3.3.
+    implementation: MAESTRO
+    name: Maestro
+    # MAESTRO only. connectTimeoutMs + readTimeoutMs must stay below asyncResultTimeoutMs,
+    # with room left for Hume API to wait for a free thread; the chart refuses to render otherwise.
+    connectTimeoutMs: 500
+    readTimeoutMs: 1000
+    # Sets hume.maestro.async.async-result-timeout-ms on Hume API.
+    asyncResultTimeoutMs: 2000
+  # Deep Read answers questions about the documents of a workspace. Optional, and beta.
+  # Needs implementation: MAESTRO, a Neo4j 2026.09+ database holding the Deep Read graph,
+  # and the embedding model the ingestion workflows used.
+  # Further tuning (indexes, limits, loops) goes through maestro.env, as maestro.deep-read.* properties.
+  deepRead:
+    enabled: false
+    neo4j:
+      uri: ''        # e.g. bolt://neo4j:7687
+      username: ''   # read-only service account, e.g. maestro_di_reader
+      database: ''   # e.g. deep-read
+      password:
+        secretKeyName: ''
+        secretKeyRef: ''
+    embeddings:
+      provider: in-process   # in-process, ollama or azure-openai
+      model: all-minilm-l6-v2  # Ollama model name or Azure OpenAI deployment name
+  # Embedding provider connections, shared by every Maestro feature that uses embeddings.
+  embeddings:
+    ollama:
+      baseUrl: ''    # defaults to maestro.ollama.baseUrl
+    azureOpenai:
+      endpoint: ''   # e.g. https://<resource>.openai.azure.com
+      apiVersion: '' # Maestro defaults to 2024-05-01-preview
+      apiKey:
+        secretKeyName: ''
+        secretKeyRef: ''
   image:
     name: "hume-maestro"
     tag: ""

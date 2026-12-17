@@ -1,0 +1,25 @@
+# Pre-3.3 hyphenated keys must keep working, and win over the camelCase defaults.
+# expect-text: maestro.azure-openai.deployment.name: "gpt-4o-legacy"
+# expect-text: maestro.azure-openai.endpoint: "https://legacy.openai.azure.com/"
+# expect-text: name: azure-llm-legacy
+# expect-text: maestro.ollama.base-url: "http://ollama-legacy:11434"
+# expect-text: maestro.log-llm-requests-responses: "true"
+api:
+  remoteApi:
+    enabled: true
+postgresqlMaestro:
+  enabled: true
+maestro:
+  enabled: true
+  model:
+    provider: azure-openai
+  ollama:
+    base-url: http://ollama-legacy:11434
+  azure-openai:
+    deployment:
+      name: gpt-4o-legacy
+    endpoint: https://legacy.openai.azure.com/
+    apiKey:
+      secretKeyName: azure-llm-legacy
+      secretKeyRef: api-key
+  log-llm-requests: 'true'
