@@ -60,3 +60,35 @@ Create the name of the service account to use
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
 {{- end }}
+{{/*
+Probe initial delay. Takes a probe values map, e.g. .Values.api.probes.startupProbe.
+Reads initialDelaySeconds, but if the legacy misspelled key inititalDelaySeconds is set
+it wins: the chart defaults use the correct spelling, so the legacy key can only come
+from a user override.
+*/}}
+{{- define "hume.probeInitialDelay" -}}
+{{- if hasKey . "inititalDelaySeconds" -}}
+{{ .inititalDelaySeconds }}
+{{- else -}}
+{{ .initialDelaySeconds | default 0 }}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Name of the ConfigMap that registers Maestro as a Hume API agent.
+Empty primaryConfigMapRef (the default) means the chart's own, release-prefixed ConfigMap.
+The pre-3.3 default "api-maestro-primary-configmap" is treated the same way, so values
+files that copied the old default keep working.
+*/}}
+{{- define "hume.maestroChartPrimaryConfigMapName" -}}
+{{ include "hume-helm.fullname" . }}-api-maestro-primary-configmap
+{{- end -}}
+
+{{- define "hume.maestroPrimaryConfigMapName" -}}
+{{- $ref := .Values.maestro.primaryConfigMapRef | default "" | trim -}}
+{{- if or (not $ref) (eq $ref "api-maestro-primary-configmap") -}}
+{{ include "hume.maestroChartPrimaryConfigMapName" . }}
+{{- else -}}
+{{ $ref }}
+{{- end -}}
+{{- end -}}

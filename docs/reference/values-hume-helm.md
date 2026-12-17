@@ -104,6 +104,12 @@ Legend: **Required** = must be set before install · **Prod** = default is unsaf
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `api.remoteApi.enabled` | bool | `false` | Enable machine-to-machine API access. Required for Maestro and initial API key creation. |
+| `api.remoteApi.initialKey.create` | bool | `false` | Create an initial API key on first start. |
+| `api.remoteApi.initialKey.name` | string | `"initial-api-key"` | Name of the initial key. |
+| `api.remoteApi.initialKey.token` | string | `"my-super-secret-token"` | Token value. **Prod**: use `existingSecret` instead. |
+| `api.remoteApi.initialKey.roles` | string | `"USER"` | Comma-separated roles for the initial key. |
+| `api.remoteApi.initialKey.existingSecret` | string | unset | Secret holding the token, used instead of `token`. |
+| `api.remoteApi.initialKey.existingSecretKey` | string | `"token"` | Key within `existingSecret`. |
 
 ### Media Integration (API-side)
 
@@ -111,10 +117,6 @@ Legend: **Required** = must be set before install · **Prod** = default is unsaf
 |---|---|---|---|
 | `api.media.enabled` | bool | `true` | Enable API-to-Media service integration. |
 | `api.media.uri` | string | `"http://hume-media:8008"` | Media service URL. |
-| `api.media.initialKey.create` | bool | `false` | Create an initial API key for the Media service on first start. |
-| `api.media.initialKey.name` | string | `"initial-api-key"` | Name of the initial key. |
-| `api.media.initialKey.token` | string | `"my-super-secret-token"` | Token value. **Prod** — use `existingSecret` instead. |
-| `api.media.initialKey.roles` | string | `"USER"` | Comma-separated roles for the initial key. |
 
 ### Probes
 
@@ -276,7 +278,7 @@ Same pattern as API metrics. See [Monitoring](../production/monitoring.md).
 |---|---|---|---|
 | `maestro.enabled` | bool | `false` | Enable Maestro. Requires `api.remoteApi.enabled: true`. |
 | `maestro.model.provider` | string | `"ollama"` | LLM provider: `ollama`, `openai`, or `azure-openai`. |
-| `maestro.primaryConfigMapRef` | string | `"api-maestro-primary-configmap"` | ConfigMap name containing agent definitions. |
+| `maestro.primaryConfigMapRef` | string | `""` | ConfigMap containing the main agent definition. Empty uses the chart's own `<fullname>-api-maestro-primary-configmap`; set it to supply your own instead, in which case the chart does not create one. |
 | `maestro.additionalConfigMapRef` | string | `""` | Optional additional agent ConfigMap. |
 | `maestro.ollama.base-url` | string | `""` | Ollama server URL (e.g. `http://ollama:11434`). Required when provider is `ollama`. |
 | `maestro.openai.apiKey.secretKeyName` | string | `""` | K8s secret name containing OpenAI API key. |
@@ -287,6 +289,7 @@ Same pattern as API metrics. See [Monitoring](../production/monitoring.md).
 | `maestro.azure-openai.apiKey.secretKeyRef` | string | `""` | Key within the secret. |
 | `maestro.log-llm-requests` | string | `"false"` | Log all LLM requests/responses. Enable for debugging. Disable in production. |
 | `maestro.port` | int | `8090` | Maestro API port. |
+| `maestro.service.type` | string | `"ClusterIP"` | Service type. Only Hume API calls Maestro, so it stays inside the cluster by default. |
 | `maestro.image.name` | string | `"hume-maestro"` | Image name. |
 
 ---

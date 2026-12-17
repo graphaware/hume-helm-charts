@@ -140,8 +140,9 @@ key, set it on all three services (`api.env`, `media.env`, `maestro.env`).
 
 ## Agent ConfigMap
 
-The chart registers Maestro as a Hume API agent (key `main`) through the `api-maestro-primary-configmap`
-ConfigMap, using Maestro's synchronous `/chat` endpoint.
+The chart registers Maestro as a Hume API agent (key `main`) through the `<fullname>-api-maestro-primary-configmap`
+ConfigMap (`hume-api-maestro-primary-configmap` with the default `fullnameOverride`), using Maestro's synchronous
+`/chat` endpoint. To replace it with your own, set `maestro.primaryConfigMapRef`; the chart then does not create its own.
 
 To add further agents, put their `hume.maestro.agent.*` properties in your own ConfigMap and reference it with:
 

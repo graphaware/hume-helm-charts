@@ -102,14 +102,14 @@ spec:
             httpGet:
               path: /actuator/health
               port: metrics
-            initialDelaySeconds: {{ .Values.maestro.probes.livenessProbe.inititalDelaySeconds }}
+            initialDelaySeconds: {{ include "hume.probeInitialDelay" .Values.maestro.probes.livenessProbe }}
             periodSeconds: {{ .Values.maestro.probes.livenessProbe.periodSeconds }}
             failureThreshold: {{ .Values.maestro.probes.livenessProbe.failureThreshold }}
           startupProbe:
             httpGet:
               path: /actuator/health
               port: metrics
-            initialDelaySeconds: {{ .Values.maestro.probes.startupProbe.inititalDelaySeconds }}
+            initialDelaySeconds: {{ include "hume.probeInitialDelay" .Values.maestro.probes.startupProbe }}
             periodSeconds: {{ .Values.maestro.probes.startupProbe.periodSeconds }}
             failureThreshold: {{ .Values.maestro.probes.startupProbe.failureThreshold }}
 {{- end }}

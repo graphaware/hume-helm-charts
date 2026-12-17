@@ -1,9 +1,10 @@
-{{- if .Values.maestro.enabled }}
+{{- /* only created when the API uses the chart's own agent ConfigMap, not a user-supplied one */}}
+{{- if and .Values.maestro.enabled (eq (include "hume.maestroPrimaryConfigMapName" .) (include "hume.maestroChartPrimaryConfigMapName" .)) }}
 ---
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: api-maestro-primary-configmap
+  name: {{ include "hume.maestroChartPrimaryConfigMapName" . }}
   labels:
     app.kubernetes.io/component: hume-maestro
     {{- include "hume.labels" . | nindent 4 }}

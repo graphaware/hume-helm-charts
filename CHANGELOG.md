@@ -1,6 +1,9 @@
 # 3.3.0
 
 - [Breaking change]: Maestro 3.3 requires PostgreSQL. Enable `postgresqlMaestro.enabled` or configure `customMaestroPostgresql`; the chart fails to render when Maestro is enabled without either.
+- The Maestro agent ConfigMap is now prefixed with the release fullname (`hume-api-maestro-primary-configmap` by default) so several releases can share a namespace. `maestro.primaryConfigMapRef` now defaults to empty; the old value `api-maestro-primary-configmap` is still accepted and means the chart's own ConfigMap.
+- The Maestro Service now defaults to `ClusterIP` instead of `NodePort`: only Hume API calls Maestro. Set `maestro.service.type: NodePort` to keep the previous behaviour.
+- Fix: the `initialKey` defaults sat under `api.media` instead of `api.remoteApi`, so enabling `api.remoteApi.enabled` (required by Maestro) without a full `initialKey` block failed to render. They are back under `api.remoteApi.initialKey`; `api.media.initialKey` was never read and can be removed from values files.
 - Maestro validates the user token forwarded by Hume API, configured with the same `keycloak.*` settings as Hume API and Hume Media.
 
 # 2.28.1

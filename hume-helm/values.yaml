@@ -118,11 +118,11 @@ api:
   features:
     # Separately licensed module. Please make sure you have the appropriate licence before enabling this feature.
     mde: false
-  remoteApi:
-    enabled: false
   media:
     enabled: true
     uri: "http://hume-media:8008"
+  remoteApi:
+    enabled: false
     # https://documentation.hume.graphaware.com/operations-manual/hume-api/api.html
     initialKey:
       create: false
@@ -144,7 +144,7 @@ api:
   volumeMounts: []
   probes:
     livenessProbe:
-      inititalDelaySeconds: 0
+      initialDelaySeconds: 0
       periodSeconds: 10
       failureThreshold: 3
     startupProbe:
@@ -282,7 +282,7 @@ eventstore:
   volumeMounts: []
   probes:
     livenessProbe:
-      inititalDelaySeconds: 0
+      initialDelaySeconds: 0
       periodSeconds: 10
       failureThreshold: 3
     startupProbe:
@@ -308,7 +308,9 @@ eventstore:
 
 maestro:
   enabled: false
-  primaryConfigMapRef: 'api-maestro-primary-configmap'
+  # ConfigMap that registers Maestro as a Hume API agent. Empty uses the chart's own,
+  # named <fullname>-api-maestro-primary-configmap. Set it only to supply your own ConfigMap instead.
+  primaryConfigMapRef: ''
   additionalConfigMapRef: ''
   model:
     provider: 'ollama'
@@ -334,9 +336,17 @@ maestro:
   deployment:
     replicas: ""
   service:
-    type: NodePort
+    # Only hume-api calls Maestro, from inside the cluster, so it is not exposed outside it by default.
+    type: ClusterIP
   app:
     name: hume-maestro
+  # Container resource requests and limits. Empty by default, as for hume-api: size for your LLM workload.
+  resources: {}
+    # requests:
+    #   cpu: "500m"
+    #   memory: "1024Mi"
+    # limits:
+    #   memory: "2048Mi"
   # Additional environment variables for hume-maestro
   # Can also override existing environment variables
   env: []
@@ -351,7 +361,7 @@ maestro:
   volumeMounts: []
   probes:
     livenessProbe:
-      inititalDelaySeconds: 0
+      initialDelaySeconds: 0
       periodSeconds: 10
       failureThreshold: 3
     startupProbe:
