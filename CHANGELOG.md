@@ -1,14 +1,34 @@
 # 3.3.0
 
-- Maestro is registered on Hume API as an asynchronous `MAESTRO` agent by default, which Deep Read and the intent selector need. Configure it under `maestro.agent`; the chart refuses client timeouts that do not fit `asyncResultTimeoutMs`. For Hume API older than 3.3, set `maestro.agent.implementation: CUSTOM` to keep the synchronous `/chat` agent.
-- Maestro values renamed to camelCase: `maestro.ollama.baseUrl`, `maestro.azureOpenai.*`, `maestro.logLlmRequests`. The old hyphenated keys still work and win when set; the install notes list any still in use.
-- Optional Deep Read support under `maestro.deepRead` (off by default) and shared embedding provider connections under `maestro.embeddings`. The chart refuses to render Deep Read with incomplete Neo4j or embedding settings.
-- Maestro is pointed at Hume Media (`api.media.uri`, `media.security.apiKey`), which it uses to check workspace access before every query. Without it every query failed. Maestro now requires `api.media.enabled`.
+Chart release for Hume 3.3. See the [3.3.0 upgrade notes](docs/installation/upgrade-guide.md#v330) before upgrading.
+
+**Breaking changes (Maestro only)**
+
 - [Breaking change]: Maestro 3.3 requires PostgreSQL. Enable `postgresqlMaestro.enabled` or configure `customMaestroPostgresql`; the chart fails to render when Maestro is enabled without either.
+- [Breaking change]: Maestro is registered on Hume API as an asynchronous `MAESTRO` agent by default, which Deep Read and the intent selector need. Hume API older than 3.3 does not know this protocol: set `maestro.agent.implementation: CUSTOM` to keep the synchronous `/chat` agent.
+- [Breaking change]: Maestro requires Hume Media (`api.media.enabled`), which it uses to check workspace access before every query. The chart fails to render Maestro without it.
+
+**Maestro**
+
+- Maestro validates the user token forwarded by Hume API, configured with the same `keycloak.*` settings as Hume API and Hume Media, and resolves the submitting user's roles through the Hume API security server.
+- Maestro is pointed at Hume Media (`api.media.uri`, `media.security.apiKey`). Before, it called `localhost:8008` and every query failed.
+- New `maestro.agent` values (`implementation`, `name`, `connectTimeoutMs`, `readTimeoutMs`, `asyncResultTimeoutMs`). The chart refuses client timeouts that do not fit `asyncResultTimeoutMs`.
+- Optional Deep Read support under `maestro.deepRead` (off by default), with shared embedding provider connections under `maestro.embeddings`. The chart refuses to render Deep Read with incomplete Neo4j or embedding settings, or with a `CUSTOM` agent.
+- New Maestro ServiceMonitor, created when `maestro.metrics.enabled` and `maestro.metrics.serviceMonitor.enabled` are set. The values existed before, but no template used them.
 - The Maestro agent ConfigMap is now prefixed with the release fullname (`hume-api-maestro-primary-configmap` by default) so several releases can share a namespace. `maestro.primaryConfigMapRef` now defaults to empty; the old value `api-maestro-primary-configmap` is still accepted and means the chart's own ConfigMap.
 - The Maestro Service now defaults to `ClusterIP` instead of `NodePort`: only Hume API calls Maestro. Set `maestro.service.type: NodePort` to keep the previous behaviour.
-- Fix: the `initialKey` defaults sat under `api.media` instead of `api.remoteApi`, so enabling `api.remoteApi.enabled` (required by Maestro) without a full `initialKey` block failed to render. They are back under `api.remoteApi.initialKey`; `api.media.initialKey` was never read and can be removed from values files.
-- Maestro validates the user token forwarded by Hume API, configured with the same `keycloak.*` settings as Hume API and Hume Media.
+- Maestro values renamed to camelCase: `maestro.ollama.baseUrl`, `maestro.azureOpenai.*`, `maestro.logLlmRequests`. The old hyphenated keys still work and win when set; the install notes list any still in use.
+- Explicit `maestro.resources: {}` default, so the pod no longer renders `resources: null`.
+
+**Fixes**
+
+- Startup probe delays were ignored for Hume API, EventStore and Maestro: the templates read the misspelled `inititalDelaySeconds`. The 30 s `initialDelaySeconds` from the values now applies; a legacy `inititalDelaySeconds` in your values still works.
+- `hume-alerting`: the controller liveness probe rendered without its initial delay, because of the reverse typo in the chart values. It now gets the intended 20 s.
+- The `initialKey` defaults sat under `api.media` instead of `api.remoteApi`, so enabling `api.remoteApi.enabled` (required by Maestro) without a full `initialKey` block failed to render. They are back under `api.remoteApi.initialKey`; `api.media.initialKey` was never read and can be removed from values files.
+
+**Chart development**
+
+- CI lints and renders both charts on every branch against `deployment-scenarios/` and `_tests/` (`_tests/lint.sh`), including assertions on the rendered output. Without registry credentials it checks the Hume templates only.
 
 # 2.28.1
 
