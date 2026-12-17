@@ -5,7 +5,8 @@ stages:
   - upload
 
 # Renders and lints both charts against deployment-scenarios/ and _tests/ (see _tests/lint.sh).
-# The public registry allows anonymous pulls, so this runs on every branch without credentials.
+# HARBOR_PASSWORD is only set on protected branches: there the check includes the subcharts.
+# Elsewhere the registry refuses anonymous pulls, and the script checks the Hume templates only.
 lint-chart:
   stage: lint
   tags:
@@ -17,6 +18,7 @@ lint-chart:
     - apt update && apt install -y curl git
     - curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 && chmod 700 get_helm.sh
     - ./get_helm.sh --version "$HELM_VERSION"
+    - export HARBOR_USERNAME='robot$imagepull-secret-shared'
     - bash _tests/lint.sh
   rules:
     - if: $CI_COMMIT_BRANCH

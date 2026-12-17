@@ -10,7 +10,14 @@
 #   # expect-no-text: /chat                                 the rendered output does not contain this text
 #   # expect-fail: requires Hume Media                       rendering fails, with this text in the error
 #
-# Usage: _tests/lint.sh      (needs helm 3; no registry login, the public registry allows anonymous pulls)
+# Usage: _tests/lint.sh   (needs helm 3)
+#
+# Subcharts (Bitnami PostgreSQL, Keycloak, Kafka) come from docker.graphaware.com:
+# - with HARBOR_USERNAME and HARBOR_PASSWORD set, the script logs in (into a throwaway registry
+#   config) and runs the full check, subcharts included;
+# - otherwise it tries without credentials, and if the registry refuses, it drops the
+#   dependencies and checks the Hume templates only, with a warning;
+# - LINT_NO_DEPS=1 forces that Hume-templates-only mode.
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -24,9 +31,39 @@ rm -rf "$WORK/hume-alerting/charts" "$WORK/hume-helm/charts"
 sed -i.bak 's|^\([[:space:]]*repository:[[:space:]]*\)oci://docker.graphaware.com/public$|\1file://../hume-alerting|' "$WORK/hume-helm/Chart.yaml"
 grep -q 'file://../hume-alerting' "$WORK/hume-helm/Chart.yaml" || { echo "could not repoint the hume-alerting dependency" >&2; exit 1; }
 
+# remove the top-level dependencies: block (and the lock) from a chart copy
+drop_dependencies() {
+  awk '/^dependencies:/ { skip=1; next } skip && /^[^ \t#]/ { skip=0 } !skip' "$1/Chart.yaml" >"$1/Chart.yaml.tmp"
+  mv "$1/Chart.yaml.tmp" "$1/Chart.yaml"
+  rm -f "$1/Chart.lock"
+}
+
+fetch_dependencies() {
+  helm dependency update "$WORK/hume-alerting" >"$WORK/deps.log" 2>&1 &&
+    helm dependency update "$WORK/hume-helm" >>"$WORK/deps.log" 2>&1
+}
+
 echo "==> dependencies"
-helm dependency update "$WORK/hume-alerting" >/dev/null
-helm dependency update "$WORK/hume-helm" >/dev/null
+subcharts=1
+if [ "${LINT_NO_DEPS:-}" = "1" ]; then
+  subcharts=0
+else
+  if [ -n "${HARBOR_USERNAME:-}" ] && [ -n "${HARBOR_PASSWORD:-}" ]; then
+    export HELM_REGISTRY_CONFIG="$WORK/registry.json"
+    printf '%s' "$HARBOR_PASSWORD" | helm registry login docker.graphaware.com -u "$HARBOR_USERNAME" --password-stdin >/dev/null
+    fetch_dependencies || { cat "$WORK/deps.log"; echo "could not fetch the subcharts with the given credentials" >&2; exit 1; }
+  elif ! fetch_dependencies; then
+    sed -n '/Error/p' "$WORK/deps.log"
+    subcharts=0
+  fi
+fi
+if [ "$subcharts" -eq 0 ]; then
+  echo "WARNING: subcharts not checked (no registry access): checking the Hume templates only."
+  echo "         Set HARBOR_USERNAME and HARBOR_PASSWORD for the full check."
+  rm -rf "$WORK/hume-alerting/charts" "$WORK/hume-helm/charts"
+  drop_dependencies "$WORK/hume-alerting"
+  drop_dependencies "$WORK/hume-helm"
+fi
 
 echo "==> hume-alerting (defaults)"
 helm lint "$WORK/hume-alerting" >/dev/null
