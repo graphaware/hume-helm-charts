@@ -311,7 +311,17 @@ kubectl logs deployment/hume-maestro -n hume | tail -50
 
 - `remoteApi.enabled: false` — Maestro requires the Remote API. Set `api.remoteApi.enabled: true`.
 - Wrong LLM credentials — Check OpenAI key or Azure OpenAI endpoint/deployment name.
-- Ollama not reachable — Verify `maestro.ollama.base-url` points to a running Ollama instance.
+- Ollama not reachable — Verify `maestro.ollama.baseUrl` points to a running Ollama instance.
+- Maestro does not start after upgrading to 3.3 — Maestro needs PostgreSQL (`postgresqlMaestro` or
+  `customMaestroPostgresql`) and, with native security, the same `hume.security.native.jwt.key` as Hume API in
+  `maestro.env`. With Deep Read enabled, it also stops when it cannot reach the Deep Read Neo4j database.
+- Every query fails — Maestro checks workspace access through Hume Media before running a query. Check that the
+  Media pod is running and that `api.media.uri` reaches it from the Maestro pod.
+- The Maestro panel says no agent is configured — Hume API older than 3.3 does not know the `MAESTRO` agent
+  protocol and skips it. Set `maestro.agent.implementation: CUSTOM`, or upgrade Hume API. Also check the Hume API
+  logs for agents skipped at startup.
+- Hume API answers 504 on Maestro calls — the client timeouts (`maestro.agent.connectTimeoutMs` +
+  `readTimeoutMs`) leave too little of `maestro.agent.asyncResultTimeoutMs`, or Maestro is slow to respond.
 
 **Verify provider connectivity:**
 

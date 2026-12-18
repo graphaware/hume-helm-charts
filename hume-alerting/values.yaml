@@ -79,7 +79,7 @@ controller:
     #       name: alerting-controller-postgres-db-username
   probes:
     livenessProbe:
-      inititalDelaySeconds: 20
+      initialDelaySeconds: 20
       periodSeconds: 20
       failureThreshold: 3
     readinessProbe:

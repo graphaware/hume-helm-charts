@@ -1,0 +1,13 @@
+# Legacy synchronous agent, for Hume API versions older than 3.3.
+# expect-text: hume.maestro.agent.main.uri: "http://hume-maestro:8090/chat"
+# expect-no-text: hume.maestro.agent.main.implementation
+# expect-no-text: hume.maestro.clients.main
+api:
+  remoteApi:
+    enabled: true
+postgresqlMaestro:
+  enabled: true
+maestro:
+  enabled: true
+  agent:
+    implementation: CUSTOM

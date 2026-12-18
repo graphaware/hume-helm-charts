@@ -152,14 +152,14 @@ spec:
             httpGet:
               path: /actuator/health
               port: metrics
-            initialDelaySeconds: {{ .Values.api.probes.livenessProbe.inititalDelaySeconds }}
+            initialDelaySeconds: {{ include "hume.probeInitialDelay" .Values.api.probes.livenessProbe }}
             periodSeconds: {{ .Values.api.probes.livenessProbe.periodSeconds }}
             failureThreshold: {{ .Values.api.probes.livenessProbe.failureThreshold }}
           startupProbe:
             httpGet:
               path: /actuator/health
               port: metrics
-            initialDelaySeconds: {{ .Values.api.probes.startupProbe.inititalDelaySeconds }}
+            initialDelaySeconds: {{ include "hume.probeInitialDelay" .Values.api.probes.startupProbe }}
             periodSeconds: {{ .Values.api.probes.startupProbe.periodSeconds }}
             failureThreshold: {{ .Values.api.probes.startupProbe.failureThreshold }}
           envFrom:
@@ -167,7 +167,7 @@ spec:
                 name: {{ include "hume-helm.fullname" . }}-api-configmap
             {{- if .Values.maestro.enabled }}
             - configMapRef:
-                name: {{ .Values.maestro.primaryConfigMapRef }}
+                name: {{ include "hume.maestroPrimaryConfigMapName" . }}
             {{- if .Values.maestro.additionalConfigMapRef | trim }}
             - configMapRef:
                 name: {{ .Values.maestro.additionalConfigMapRef | quote }}

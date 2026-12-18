@@ -1,0 +1,12 @@
+# Client timeouts that do not fit in the async budget must be refused.
+# expect-fail: must stay below maestro.agent.asyncResultTimeoutMs (2000)
+api:
+  remoteApi:
+    enabled: true
+postgresqlMaestro:
+  enabled: true
+maestro:
+  enabled: true
+  agent:
+    connectTimeoutMs: 1000
+    readTimeoutMs: 1000

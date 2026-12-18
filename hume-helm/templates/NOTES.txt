@@ -2,3 +2,8 @@
 1. The application URL:
 Please visit {{ .Values.ingress.protocol.scheme }}://{{ .Values.web.app.name }}.{{ .Values.baseDomain }}
 {{- end }}
+{{- with (include "hume.maestroDeprecatedKeys" .) }}
+
+WARNING: deprecated Maestro values are in use. They still work, but rename them:
+{{ . }}
+{{- end }}

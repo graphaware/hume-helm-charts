@@ -69,7 +69,7 @@ Legend: **Required** = must be set before install · **Prod** = default is unsaf
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `api.image.name` | string | `"hume-api"` | Image name. Full image: `humeCoreBaseRepository + api.image.name`. |
-| `api.image.tag` | string | `""` | Image tag. Defaults to chart `appVersion` (3.2.0). |
+| `api.image.tag` | string | `""` | Image tag. Defaults to chart `appVersion` (3.3.0). |
 | `api.port` | int | `8080` | API port. |
 | `api.service.type` | string | `"NodePort"` | Service type. Use `ClusterIP` when behind an ingress. |
 | `api.deployment.replicas` | string | `""` | Replica count. Empty = 1. |
@@ -104,6 +104,12 @@ Legend: **Required** = must be set before install · **Prod** = default is unsaf
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `api.remoteApi.enabled` | bool | `false` | Enable machine-to-machine API access. Required for Maestro and initial API key creation. |
+| `api.remoteApi.initialKey.create` | bool | `false` | Create an initial API key on first start. |
+| `api.remoteApi.initialKey.name` | string | `"initial-api-key"` | Name of the initial key. |
+| `api.remoteApi.initialKey.token` | string | `"my-super-secret-token"` | Token value. **Prod**: use `existingSecret` instead. |
+| `api.remoteApi.initialKey.roles` | string | `"USER"` | Comma-separated roles for the initial key. |
+| `api.remoteApi.initialKey.existingSecret` | string | unset | Secret holding the token, used instead of `token`. |
+| `api.remoteApi.initialKey.existingSecretKey` | string | `"token"` | Key within `existingSecret`. |
 
 ### Media Integration (API-side)
 
@@ -111,10 +117,6 @@ Legend: **Required** = must be set before install · **Prod** = default is unsaf
 |---|---|---|---|
 | `api.media.enabled` | bool | `true` | Enable API-to-Media service integration. |
 | `api.media.uri` | string | `"http://hume-media:8008"` | Media service URL. |
-| `api.media.initialKey.create` | bool | `false` | Create an initial API key for the Media service on first start. |
-| `api.media.initialKey.name` | string | `"initial-api-key"` | Name of the initial key. |
-| `api.media.initialKey.token` | string | `"my-super-secret-token"` | Token value. **Prod** — use `existingSecret` instead. |
-| `api.media.initialKey.roles` | string | `"USER"` | Comma-separated roles for the initial key. |
 
 ### Probes
 
@@ -276,17 +278,36 @@ Same pattern as API metrics. See [Monitoring](../production/monitoring.md).
 |---|---|---|---|
 | `maestro.enabled` | bool | `false` | Enable Maestro. Requires `api.remoteApi.enabled: true`. |
 | `maestro.model.provider` | string | `"ollama"` | LLM provider: `ollama`, `openai`, or `azure-openai`. |
-| `maestro.primaryConfigMapRef` | string | `"api-maestro-primary-configmap"` | ConfigMap name containing agent definitions. |
+| `maestro.primaryConfigMapRef` | string | `""` | ConfigMap containing the main agent definition. Empty uses the chart's own `<fullname>-api-maestro-primary-configmap`; set it to supply your own instead, in which case the chart does not create one. |
 | `maestro.additionalConfigMapRef` | string | `""` | Optional additional agent ConfigMap. |
-| `maestro.ollama.base-url` | string | `""` | Ollama server URL (e.g. `http://ollama:11434`). Required when provider is `ollama`. |
+| `maestro.ollama.baseUrl` | string | `""` | Ollama server URL (e.g. `http://ollama:11434`). Required when provider is `ollama`. |
 | `maestro.openai.apiKey.secretKeyName` | string | `""` | K8s secret name containing OpenAI API key. |
 | `maestro.openai.apiKey.secretKeyRef` | string | `""` | Key within the secret. |
-| `maestro.azure-openai.deployment.name` | string | `""` | Azure OpenAI deployment name. |
-| `maestro.azure-openai.endpoint` | string | `""` | Azure OpenAI endpoint URL. |
-| `maestro.azure-openai.apiKey.secretKeyName` | string | `""` | K8s secret name containing Azure OpenAI key. |
-| `maestro.azure-openai.apiKey.secretKeyRef` | string | `""` | Key within the secret. |
-| `maestro.log-llm-requests` | string | `"false"` | Log all LLM requests/responses. Enable for debugging. Disable in production. |
+| `maestro.azureOpenai.deployment.name` | string | `""` | Azure OpenAI deployment name. |
+| `maestro.azureOpenai.endpoint` | string | `""` | Azure OpenAI endpoint URL. |
+| `maestro.azureOpenai.apiKey.secretKeyName` | string | `""` | K8s secret name containing Azure OpenAI key. |
+| `maestro.azureOpenai.apiKey.secretKeyRef` | string | `""` | Key within the secret. |
+| `maestro.logLlmRequests` | bool | `false` | Log all LLM requests/responses. Enable for debugging. Disable in production. |
 | `maestro.port` | int | `8090` | Maestro API port. |
+| `maestro.agent.implementation` | string | `"MAESTRO"` | `MAESTRO` (asynchronous, needed for Deep Read and the intent selector) or `CUSTOM` (legacy `/chat`, for Hume API older than 3.3). |
+| `maestro.agent.name` | string | `"Maestro"` | Agent name shown in the Maestro panel. |
+| `maestro.agent.connectTimeoutMs` | int | `500` | Hume API connect timeout to Maestro (`MAESTRO` only). |
+| `maestro.agent.readTimeoutMs` | int | `1000` | Hume API read timeout to Maestro (`MAESTRO` only). Together with `connectTimeoutMs`, must stay below `asyncResultTimeoutMs`. |
+| `maestro.agent.asyncResultTimeoutMs` | int | `2000` | `hume.maestro.async.async-result-timeout-ms` on Hume API. |
+| `maestro.deepRead.enabled` | bool | `false` | Enable Deep Read (beta). Requires `implementation: MAESTRO` and the Neo4j settings below. |
+| `maestro.deepRead.neo4j.uri` | string | `""` | Bolt URI of the Deep Read Neo4j instance. |
+| `maestro.deepRead.neo4j.username` | string | `""` | Read-only Neo4j account for Maestro. |
+| `maestro.deepRead.neo4j.database` | string | `""` | Database holding the Deep Read graph. |
+| `maestro.deepRead.neo4j.password.secretKeyName` | string | `""` | Secret holding the Neo4j password. |
+| `maestro.deepRead.neo4j.password.secretKeyRef` | string | `""` | Key within that secret. |
+| `maestro.deepRead.embeddings.provider` | string | `"in-process"` | `in-process`, `ollama` or `azure-openai`. Must match the ingestion workflows. |
+| `maestro.deepRead.embeddings.model` | string | `"all-minilm-l6-v2"` | Ollama model or Azure OpenAI deployment name. |
+| `maestro.embeddings.ollama.baseUrl` | string | `""` | Ollama URL for embeddings. Defaults to `maestro.ollama.baseUrl`. |
+| `maestro.embeddings.azureOpenai.endpoint` | string | `""` | Azure OpenAI endpoint for embeddings. |
+| `maestro.embeddings.azureOpenai.apiVersion` | string | `""` | Azure OpenAI API version (Maestro defaults to `2024-05-01-preview`). |
+| `maestro.embeddings.azureOpenai.apiKey.secretKeyName` | string | `""` | Secret holding the Azure OpenAI embeddings key. |
+| `maestro.embeddings.azureOpenai.apiKey.secretKeyRef` | string | `""` | Key within that secret. |
+| `maestro.service.type` | string | `"ClusterIP"` | Service type. Only Hume API calls Maestro, so it stays inside the cluster by default. |
 | `maestro.image.name` | string | `"hume-maestro"` | Image name. |
 
 ---

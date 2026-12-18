@@ -1,0 +1,21 @@
+{{- if and .Values.maestro.enabled .Values.maestro.metrics.enabled .Values.maestro.metrics.serviceMonitor.enabled -}}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "hume-helm.fullname" . }}-maestro-service-monitor
+  labels:
+    {{- with .Values.maestro.metrics.serviceMonitor.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  jobLabel: {{ .Values.maestro.metrics.serviceMonitor.jobLabel | default "maestro-metrics" | quote }}
+  selector:
+    matchLabels:
+      obs.hume.k8s.io/component: maestro-metrics
+  endpoints:
+  - port: {{ .Values.maestro.metrics.serviceMonitor.port }}
+    path: {{ .Values.maestro.metrics.serviceMonitor.path }}
+    {{- with .Values.maestro.metrics.serviceMonitor.interval }}
+    interval: {{ . }}
+    {{- end }}
+{{- end -}}

@@ -1,0 +1,13 @@
+# Deep Read only works through the asynchronous MAESTRO agent.
+# expect-fail: maestro.deepRead requires maestro.agent.implementation=MAESTRO
+api:
+  remoteApi:
+    enabled: true
+postgresqlMaestro:
+  enabled: true
+maestro:
+  enabled: true
+  agent:
+    implementation: CUSTOM
+  deepRead:
+    enabled: true
