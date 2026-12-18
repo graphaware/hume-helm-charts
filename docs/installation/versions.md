@@ -82,7 +82,7 @@ Your existing tags keep working, because a component's own tag always wins. You 
 
 ### Running one component on a different build
 
-To run one component on another image, for example a hotfix build GraphAware provided for the API, set that component's tag:
+To run one component on another image, for example a hotfix or preview build GraphAware provided, set that component's tag:
 
 ```yaml
 global:
@@ -92,7 +92,12 @@ api:
     tag: "3.3.1-hotfix1"
 ```
 
-The order is: the component's `image.tag`, then `global.humeVersion`, then the chart's `appVersion`. A component tag stays in force through later upgrades, so remove it once the fix ships in a regular release. The install notes list every component tag in use.
+The order is: the component's `image.tag`, then `global.humeVersion`, then the chart's `appVersion`.
+
+- **Any tag is accepted.** The release-line check applies to `global.humeVersion` only, so a tag that is not a version number (`maestro.image.tag: preview-build`, for example) works.
+- **Only the tag changes.** The image is still `humeCoreBaseRepository` + `<component>.image.name`. If the build is published under another name or registry, set `<component>.image.name` or `humeCoreBaseRepository` too.
+- **The version label does not follow it.** The component's `app.kubernetes.io/version` label still shows `global.humeVersion`; only the pod's image shows the tag. See [Checking what is running](#checking-what-is-running).
+- **It stays in force through later upgrades.** Remove it once the fix ships in a regular release. The install notes list every component tag in use.
 
 The component tags are `web`, `api`, `orchestra`, `eventstore`, `media`, `maestro` (`<component>.image.tag`) and, for Alerting, `hume-alerting.controller.image.tag` and `hume-alerting.operator.image.tag`.
 
