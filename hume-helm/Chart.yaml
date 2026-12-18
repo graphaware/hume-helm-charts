@@ -43,6 +43,6 @@ dependencies:
       alias: keycloak
       condition: keycloak.internal.enabled
     - name: hume-alerting
-      version: 3.3.0-dev.2
+      version: 3.3.0-dev.3
       repository: oci://docker.graphaware.com/public
       condition: alerting.enabled
