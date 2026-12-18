@@ -1,0 +1,35 @@
+# Deep Read with Azure OpenAI embeddings.
+# expect-text: maestro.deep-read.enabled: "true"
+# expect-text: maestro.deep-read.neo4j.uri: "bolt://neo4j:7687"
+# expect-text: maestro.deep-read.neo4j.database: "deep-read"
+# expect-text: maestro.deep-read.embeddings.provider: "azure-openai"
+# expect-text: maestro.deep-read.embeddings.model: "text-embedding-3-large"
+# expect-text: maestro.embeddings.azure-openai.endpoint: "https://example.openai.azure.com"
+# expect-text: - name: maestro.deep-read.neo4j.password
+# expect-text: - name: maestro.embeddings.azure-openai.api-key
+# expect-text: hume.maestro.agent.main.implementation: 'MAESTRO'
+api:
+  remoteApi:
+    enabled: true
+postgresqlMaestro:
+  enabled: true
+maestro:
+  enabled: true
+  deepRead:
+    enabled: true
+    neo4j:
+      uri: bolt://neo4j:7687
+      username: maestro_di_reader
+      database: deep-read
+      password:
+        secretKeyName: deep-read-neo4j
+        secretKeyRef: password
+    embeddings:
+      provider: azure-openai
+      model: text-embedding-3-large
+  embeddings:
+    azureOpenai:
+      endpoint: https://example.openai.azure.com
+      apiKey:
+        secretKeyName: azure-embeddings
+        secretKeyRef: api-key

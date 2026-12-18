@@ -1,0 +1,23 @@
+# Azure OpenAI as LLM provider, with the camelCase keys.
+# expect-text: maestro.azure-openai.deployment.name: "gpt-4o"
+# expect-text: maestro.azure-openai.endpoint: "https://new.openai.azure.com/"
+# expect-text: name: maestro.azure-openai.api-key
+# expect-text: name: azure-llm-new
+# expect-text: maestro.log-llm-requests-responses: "true"
+api:
+  remoteApi:
+    enabled: true
+postgresqlMaestro:
+  enabled: true
+maestro:
+  enabled: true
+  model:
+    provider: azure-openai
+  azureOpenai:
+    deployment:
+      name: gpt-4o
+    endpoint: https://new.openai.azure.com/
+    apiKey:
+      secretKeyName: azure-llm-new
+      secretKeyRef: api-key
+  logLlmRequests: true

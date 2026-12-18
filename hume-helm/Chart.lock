@@ -11,11 +11,14 @@ dependencies:
 - name: postgresql
   repository: oci://docker.graphaware.com/public/bitnami
   version: 12.1.5
+- name: postgresql
+  repository: oci://docker.graphaware.com/public/bitnami
+  version: 12.1.5
 - name: keycloak
   repository: oci://docker.graphaware.com/public/bitnami
   version: 14.4.0
 - name: hume-alerting
   repository: oci://docker.graphaware.com/public
-  version: 2.27.0
-digest: sha256:04cd951efce399aae5b61452f37ccfde9bfade22468c602747a8c1b4e17f200b
-generated: "2025-08-11T13:45:30.909867+02:00"
+  version: 3.3.0-dev
+digest: sha256:c7895ee41cfa7917b17fa84592aaf08c21f6d9d47ec766a7807486f024955629
+generated: "2026-12-17T12:59:01.145084+01:00"

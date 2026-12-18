@@ -6,6 +6,37 @@
 {{- if and (not .Values.postgresqlMaestro.enabled) (not .Values.customMaestroPostgresql.global.postgresql.secretRef.existingSecret) }}
 {{- fail "customMaestroPostgresql.global.postgresql.secretRef.existingSecret is required when postgresqlMaestro is disabled" }}
 {{- end }}
+{{- if not .Values.api.media.enabled }}
+{{- fail "maestro requires Hume Media: Maestro checks the user's workspace access through Hume Media before every query. Set api.media.enabled=true, with api.media.uri pointing to Hume Media" }}
+{{- end }}
+{{- $llm := include "hume.maestroLlm" . | fromYaml }}
+{{- $dr := .Values.maestro.deepRead | default dict }}
+{{- if $dr.enabled }}
+{{- if ne (.Values.maestro.agent.implementation | default "MAESTRO" | upper) "MAESTRO" }}
+{{- fail "maestro.deepRead requires maestro.agent.implementation=MAESTRO: the synchronous /chat agent does not support Deep Read" }}
+{{- end }}
+{{- range $k := list "uri" "username" "database" }}
+{{- if not (index $dr.neo4j $k) }}
+{{- fail (printf "maestro.deepRead.neo4j.%s is required when Deep Read is enabled: Maestro does not start without it" $k) }}
+{{- end }}
+{{- end }}
+{{- if not (and $dr.neo4j.password.secretKeyName $dr.neo4j.password.secretKeyRef) }}
+{{- fail "maestro.deepRead.neo4j.password.secretKeyName and secretKeyRef are required when Deep Read is enabled: Maestro does not start without a password" }}
+{{- end }}
+{{- $provider := $dr.embeddings.provider | default "in-process" }}
+{{- if not (has $provider (list "in-process" "ollama" "azure-openai")) }}
+{{- fail (printf "maestro.deepRead.embeddings.provider must be in-process, ollama or azure-openai, got %q" $provider) }}
+{{- end }}
+{{- if and (eq $provider "ollama") (not (or .Values.maestro.embeddings.ollama.baseUrl $llm.ollamaBaseUrl)) }}
+{{- fail "maestro.embeddings.ollama.baseUrl (or maestro.ollama.baseUrl) is required for the ollama embedding provider" }}
+{{- end }}
+{{- if eq $provider "azure-openai" }}
+{{- $az := .Values.maestro.embeddings.azureOpenai }}
+{{- if not (and $az.endpoint $az.apiKey.secretKeyName $az.apiKey.secretKeyRef) }}
+{{- fail "maestro.embeddings.azureOpenai.endpoint and apiKey.secretKeyName/secretKeyRef are required for the azure-openai embedding provider" }}
+{{- end }}
+{{- end }}
+{{- end }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -19,17 +50,15 @@ metadata:
   {{- end }}
 data:
   # LLM provider settings
-  maestro.log-llm-requests-responses: {{ index .Values.maestro "log-llm-requests" | default "false" | quote }}
-  {{- with (index .Values.maestro.ollama "base-url") }}
+  maestro.log-llm-requests-responses: {{ $llm.logLlmRequests | quote }}
+  {{- with $llm.ollamaBaseUrl }}
   maestro.ollama.base-url: {{ . | quote }}
   {{- end }}
-  {{- with (index .Values.maestro "azure-openai") }}
-  {{- if .deployment.name }}
-  maestro.azure-openai.deployment.name: {{ .deployment.name | quote }}
+  {{- with $llm.azureDeploymentName }}
+  maestro.azure-openai.deployment.name: {{ . | quote }}
   {{- end }}
-  {{- if .endpoint }}
-  maestro.azure-openai.endpoint: {{ .endpoint | quote }}
-  {{- end }}
+  {{- with $llm.azureEndpoint }}
+  maestro.azure-openai.endpoint: {{ . | quote }}
   {{- end }}
   # PostgreSQL - conversations, queries and the query work queue
   {{- if .Values.postgresqlMaestro.enabled }}
@@ -62,4 +91,28 @@ data:
   # hume-api security server - the async query workers resolve the roles of the user who submitted a query
   hume.security.client.enabled: 'true'
   hume.security.uri: "http://{{ include "hume-helm.fullname" . }}-api-security-server:{{ .Values.api.securityServer.service.port }}"
+  # Hume Media - checks the user's VIEW access to the workspace before every query; the query fails if it cannot
+  hume.media.uri: {{ .Values.api.media.uri | quote }}
+  internal.hume.media.api-key: {{ .Values.media.security.apiKey | quote }}
+  # Deep Read
+  maestro.deep-read.enabled: {{ $dr.enabled | default false | toString | quote }}
+  {{- if $dr.enabled }}
+  maestro.deep-read.neo4j.uri: {{ $dr.neo4j.uri | quote }}
+  maestro.deep-read.neo4j.username: {{ $dr.neo4j.username | quote }}
+  maestro.deep-read.neo4j.database: {{ $dr.neo4j.database | quote }}
+  maestro.deep-read.embeddings.provider: {{ $dr.embeddings.provider | default "in-process" | quote }}
+  {{- with $dr.embeddings.model }}
+  maestro.deep-read.embeddings.model: {{ . | quote }}
+  {{- end }}
+  {{- end }}
+  # Embedding provider connections, shared by every feature that uses embeddings
+  {{- with (.Values.maestro.embeddings.ollama.baseUrl | default $llm.ollamaBaseUrl) }}
+  maestro.embeddings.ollama.base-url: {{ . | quote }}
+  {{- end }}
+  {{- with .Values.maestro.embeddings.azureOpenai.endpoint }}
+  maestro.embeddings.azure-openai.endpoint: {{ . | quote }}
+  {{- end }}
+  {{- with .Values.maestro.embeddings.azureOpenai.apiVersion }}
+  maestro.embeddings.azure-openai.api-version: {{ . | quote }}
+  {{- end }}
 {{- end }}

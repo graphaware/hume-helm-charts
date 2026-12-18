@@ -136,7 +136,7 @@ The Controller evaluates alert rules and routes results to the Operator.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `controller.probes.livenessProbe.inititalDelaySeconds` | int | `20` | Liveness initial delay. |
+| `controller.probes.livenessProbe.initialDelaySeconds` | int | `20` | Liveness initial delay. |
 | `controller.probes.livenessProbe.periodSeconds` | int | `20` | Liveness interval. |
 | `controller.probes.livenessProbe.failureThreshold` | int | `3` | Liveness failure threshold. |
 | `controller.probes.readinessProbe.initialDelaySeconds` | int | `10` | Readiness initial delay. |

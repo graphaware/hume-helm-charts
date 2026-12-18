@@ -118,11 +118,11 @@ api:
   features:
     # Separately licensed module. Please make sure you have the appropriate licence before enabling this feature.
     mde: false
-  remoteApi:
-    enabled: false
   media:
     enabled: true
     uri: "http://hume-media:8008"
+  remoteApi:
+    enabled: false
     # https://documentation.hume.graphaware.com/operations-manual/hume-api/api.html
     initialKey:
       create: false
@@ -144,7 +144,7 @@ api:
   volumeMounts: []
   probes:
     livenessProbe:
-      inititalDelaySeconds: 0
+      initialDelaySeconds: 0
       periodSeconds: 10
       failureThreshold: 3
     startupProbe:
@@ -282,7 +282,7 @@ eventstore:
   volumeMounts: []
   probes:
     livenessProbe:
-      inititalDelaySeconds: 0
+      initialDelaySeconds: 0
       periodSeconds: 10
       failureThreshold: 3
     startupProbe:
@@ -308,25 +308,66 @@ eventstore:
 
 maestro:
   enabled: false
-  primaryConfigMapRef: 'api-maestro-primary-configmap'
+  # ConfigMap that registers Maestro as a Hume API agent. Empty uses the chart's own,
+  # named <fullname>-api-maestro-primary-configmap. Set it only to supply your own ConfigMap instead.
+  primaryConfigMapRef: ''
   additionalConfigMapRef: ''
   model:
     provider: 'ollama'
   # provider specific settings
   ollama:
-    base-url: ''
+    baseUrl: ''    # e.g. http://ollama:11434
   openai:
     apiKey:
       secretKeyName: ''
       secretKeyRef: ''
-  azure-openai:
+  azureOpenai:
     deployment:
       name: ''
     endpoint: ''
     apiKey:
       secretKeyName: ''
       secretKeyRef: ''
-  log-llm-requests: 'false'
+  # Log every LLM request and response. For troubleshooting only, never in production.
+  logLlmRequests: false
+  # How Hume API registers this Maestro as its "main" agent, in the chart's agent ConfigMap.
+  agent:
+    # MAESTRO: asynchronous protocol, required for Deep Read and the intent selector (Hume 3.3+).
+    # CUSTOM: legacy synchronous /chat endpoint, for Hume API versions older than 3.3.
+    implementation: MAESTRO
+    name: Maestro
+    # MAESTRO only. connectTimeoutMs + readTimeoutMs must stay below asyncResultTimeoutMs,
+    # with room left for Hume API to wait for a free thread; the chart refuses to render otherwise.
+    connectTimeoutMs: 500
+    readTimeoutMs: 1000
+    # Sets hume.maestro.async.async-result-timeout-ms on Hume API.
+    asyncResultTimeoutMs: 2000
+  # Deep Read answers questions about the documents of a workspace. Optional, and beta.
+  # Needs implementation: MAESTRO, a Neo4j 2026.09+ database holding the Deep Read graph,
+  # and the embedding model the ingestion workflows used.
+  # Further tuning (indexes, limits, loops) goes through maestro.env, as maestro.deep-read.* properties.
+  deepRead:
+    enabled: false
+    neo4j:
+      uri: ''        # e.g. bolt://neo4j:7687
+      username: ''   # read-only service account, e.g. maestro_di_reader
+      database: ''   # e.g. deep-read
+      password:
+        secretKeyName: ''
+        secretKeyRef: ''
+    embeddings:
+      provider: in-process   # in-process, ollama or azure-openai
+      model: all-minilm-l6-v2  # Ollama model name or Azure OpenAI deployment name
+  # Embedding provider connections, shared by every Maestro feature that uses embeddings.
+  embeddings:
+    ollama:
+      baseUrl: ''    # defaults to maestro.ollama.baseUrl
+    azureOpenai:
+      endpoint: ''   # e.g. https://<resource>.openai.azure.com
+      apiVersion: '' # Maestro defaults to 2024-05-01-preview
+      apiKey:
+        secretKeyName: ''
+        secretKeyRef: ''
   image:
     name: "hume-maestro"
     tag: ""
@@ -334,9 +375,17 @@ maestro:
   deployment:
     replicas: ""
   service:
-    type: NodePort
+    # Only hume-api calls Maestro, from inside the cluster, so it is not exposed outside it by default.
+    type: ClusterIP
   app:
     name: hume-maestro
+  # Container resource requests and limits. Empty by default, as for hume-api: size for your LLM workload.
+  resources: {}
+    # requests:
+    #   cpu: "500m"
+    #   memory: "1024Mi"
+    # limits:
+    #   memory: "2048Mi"
   # Additional environment variables for hume-maestro
   # Can also override existing environment variables
   env: []
@@ -351,7 +400,7 @@ maestro:
   volumeMounts: []
   probes:
     livenessProbe:
-      inititalDelaySeconds: 0
+      initialDelaySeconds: 0
       periodSeconds: 10
       failureThreshold: 3
     startupProbe:

@@ -1,0 +1,11 @@
+# Maestro checks workspace access through Hume Media before every query.
+# expect-fail: maestro requires Hume Media
+api:
+  remoteApi:
+    enabled: true
+  media:
+    enabled: false
+postgresqlMaestro:
+  enabled: true
+maestro:
+  enabled: true
