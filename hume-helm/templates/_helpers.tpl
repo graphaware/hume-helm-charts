@@ -43,7 +43,7 @@ Common labels
 */}}
 {{- define "hume.labels" -}}
 app.kubernetes.io/name: {{ include "hume-helm.fullname" . }}
-app.kubernetes.io/version: {{ default .Chart.AppVersion | quote }}
+app.kubernetes.io/version: {{ include "hume.versionLabel" . | quote }}
 helm.sh/chart: {{ include "hume-helm.fullname" . }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 app.kubernetes.io/instance: {{ .Release.Name }}

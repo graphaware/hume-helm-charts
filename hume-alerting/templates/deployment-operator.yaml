@@ -48,7 +48,7 @@ spec:
         - name: {{ include "hume-alerting.fullname" . }}-operator
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
-          image: "{{ .Values.humeAlertingOperatorBaseRepository }}{{ .Values.operator.image.name }}:{{ .Values.operator.image.tag | default .Chart.AppVersion }}"
+          image: "{{ .Values.humeAlertingOperatorBaseRepository }}{{ .Values.operator.image.name }}:{{ .Values.operator.image.tag | default (include "hume-alerting.appVersion" .) }}"
           imagePullPolicy: {{ .Values.operator.image.pullPolicy }}
           ports:
             - name: metrics

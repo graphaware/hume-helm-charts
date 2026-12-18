@@ -1,5 +1,16 @@
 # Hume Alerting Chart
 
+## Hume version
+
+Chart `X.Y.*` deploys Hume Alerting `X.Y.*`; the chart's PATCH is the chart's own. Set the version of the controller and operator with:
+
+```yaml
+global:
+  humeVersion: "3.3.1"
+```
+
+When this chart is installed as part of the `hume` chart (`alerting.enabled: true`), set `global.humeVersion` in the `hume` values instead: it applies to every Hume component and to Alerting. A version from another MAJOR.MINOR line is refused. See the [Hume versions guide](../docs/installation/versions.md).
+
 
 
 ## Installing the Chart

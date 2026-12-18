@@ -1,0 +1,11 @@
+# global.humeVersion sets every Hume image; a component's own image.tag still wins.
+# expect-text: hume-core/hume-web:@HUME_LINE@.99"
+# expect-text: hume-core/hume-orchestra:@HUME_LINE@.99"
+# expect-text: hume-core/hume-eventstore:@HUME_LINE@.99"
+# expect-text: hume-core/hume-api:@HUME_LINE@.99-hotfix1"
+# expect-text: app.kubernetes.io/version: "@HUME_LINE@.99"
+global:
+  humeVersion: "@HUME_LINE@.99"
+api:
+  image:
+    tag: "@HUME_LINE@.99-hotfix1"

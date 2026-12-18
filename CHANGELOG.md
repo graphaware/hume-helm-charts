@@ -1,3 +1,19 @@
+# Unreleased
+
+**Hume version**
+
+- New `global.humeVersion` sets the Hume version of every component in one place: Web, API, Orchestra, EventStore, Media, Maestro and, through the shared `global`, the Alerting controller and operator. A component's own `image.tag` still wins. See [Hume Versions](docs/installation/versions.md).
+- The chart refuses a Hume version from another MAJOR.MINOR line (chart 3.3.x deploys Hume 3.3.x only). `global.allowVersionMismatch: true` bypasses the check; unsupported.
+- The `app.kubernetes.io/version` label shows the Hume version deployed. Before, it always showed the chart's default, even when the version was overridden.
+- The install notes show the Hume version deployed, say when it is pinned in your values, and list any per-component image tags in use.
+- The top-level `appVersion` value is deprecated in favour of `global.humeVersion`. It still works when `global.humeVersion` is empty; it never reached the Alerting chart.
+
+**Chart development**
+
+- Test values files no longer hardcode Hume versions: `_tests/lint.sh` replaces `@HUME_LINE@` and `@HUME_OTHER_LINE@` from `Chart.yaml`, so tests keep passing across release lines.
+- `_tests/lint.sh` checks that both charts carry the same `appVersion`, that `hume` depends on the `hume-alerting` version in this repository, and that the chart's MAJOR.MINOR matches the Hume line it deploys.
+- Removed `deployment-scenarios/app-version-override`, which overrode the version with Hume 2.20; `_tests/version-*.yml` cover the override now.
+
 # 3.3.0
 
 Chart release for Hume 3.3. See the [3.3.0 upgrade notes](docs/installation/upgrade-guide.md#v330) before upgrading.

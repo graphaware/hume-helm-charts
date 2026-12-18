@@ -26,6 +26,8 @@ diff my-values.yaml hume/values.yaml
 
 Look for any new keys you need to set, and any keys that have been renamed or removed.
 
+If your values set `global.humeVersion`, decide whether to keep it: a pinned Hume version stays in force when you upgrade the chart. When you move to a new release line (for example 3.3 to 3.4), update or remove it in the same change, as the chart refuses a version from another line. See [Hume Versions](versions.md).
+
 **4. Dry-run the upgrade:**
 
 ```bash

@@ -5,6 +5,18 @@
 ### Tags for dependencies
 
 ### Global parameters ###
+global:
+  # Hume version to deploy, for every Hume image (Web, API, Orchestra, EventStore, Media, Maestro)
+  # and, when enabled, the Alerting controller and operator. Empty = the chart's appVersion.
+  # Must be on the chart's MAJOR.MINOR line: chart 3.3.x deploys any Hume 3.3.x.
+  # A component's own image.tag (e.g. api.image.tag) still wins over this.
+  humeVersion: ""
+  # Deploy a humeVersion from another MAJOR.MINOR line anyway. Unsupported: the chart's templates
+  # and configuration are written for its own line only.
+  allowVersionMismatch: false
+# Deprecated: use global.humeVersion, which also reaches the Alerting chart. Still honoured when
+# global.humeVersion is empty.
+# appVersion: ""
 baseDomain: ""
 imagePullSecrets:
    - name: graphaware-docker-creds
@@ -77,7 +89,7 @@ keycloak:
 web:
   image:
     name: "hume-web"
-    tag: ""
+    tag: ""  # empty = global.humeVersion, else the chart appVersion. Set only to run this one component on another build.
   port: 8081
   service:
     type: ClusterIP
@@ -97,7 +109,7 @@ web:
 api:
   image:
     name: "hume-api"
-    tag: ""
+    tag: ""  # empty = global.humeVersion, else the chart appVersion. Set only to run this one component on another build.
   port: 8080
   extraSecrets: []
   deployment:
@@ -175,7 +187,7 @@ media:
   enabled: true
   image:
     name: "hume-media"
-    tag: ""
+    tag: ""  # empty = global.humeVersion, else the chart appVersion. Set only to run this one component on another build.
   port: 8008
   deployment:
     replicas: ""
@@ -258,7 +270,7 @@ eventstore:
   extraSecrets: []
   image:
     name: "hume-eventstore"
-    tag: ""
+    tag: ""  # empty = global.humeVersion, else the chart appVersion. Set only to run this one component on another build.
   port: 9090
   deployment:
     replicas: ""
@@ -384,7 +396,7 @@ maestro:
         secretKeyRef: ''
   image:
     name: "hume-maestro"
-    tag: ""
+    tag: ""  # empty = global.humeVersion, else the chart appVersion. Set only to run this one component on another build.
   port: 8090
   deployment:
     replicas: ""
@@ -443,7 +455,7 @@ orchestra:
       type: ClusterIP
   image:
     name: "hume-orchestra"
-    tag: ""
+    tag: ""  # empty = global.humeVersion, else the chart appVersion. Set only to run this one component on another build.
   port: 8100
   webhooks:
     enabled: true

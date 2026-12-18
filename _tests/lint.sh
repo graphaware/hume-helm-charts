@@ -10,6 +10,11 @@
 #   # expect-no-text: /chat                                 the rendered output does not contain this text
 #   # expect-fail: requires Hume Media                       rendering fails, with this text in the error
 #
+# Values files should not hardcode a Hume version, or they break at the next release line. Use:
+#   @HUME_LINE@        the chart's MAJOR.MINOR, from hume-helm/Chart.yaml appVersion (e.g. 3.3)
+#   @HUME_OTHER_LINE@  the next MINOR line, which the chart must refuse (e.g. 3.4)
+# They are replaced in the values and in the expectations before rendering.
+#
 # Usage: _tests/lint.sh   (needs helm 3)
 #
 # Subcharts (Bitnami PostgreSQL, Keycloak, Kafka) come from docker.graphaware.com:
@@ -23,6 +28,33 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
+
+chart_field() { sed -n "s/^$2:[[:space:]]*//p" "$ROOT/$1/Chart.yaml" | tr -d "\"'"; }
+HUME_APP=$(chart_field hume-helm appVersion)
+HUME_MAJOR=${HUME_APP%%.*}
+HUME_MINOR=${HUME_APP#*.}; HUME_MINOR=${HUME_MINOR%%.*}
+HUME_LINE="$HUME_MAJOR.$HUME_MINOR"
+HUME_OTHER_LINE="$HUME_MAJOR.$((HUME_MINOR + 1))"
+
+echo "==> chart versions (Hume $HUME_APP, line $HUME_LINE)"
+# both charts ship the same Hume version, and the umbrella depends on this checkout's alerting chart
+[ "$(chart_field hume-alerting appVersion)" = "$HUME_APP" ] ||
+  { echo "    hume-alerting appVersion $(chart_field hume-alerting appVersion) differs from hume $HUME_APP" >&2; exit 1; }
+alerting_dep=$(awk '/name: hume-alerting/ { f=1 } f && /version:/ { print $2; exit }' "$ROOT/hume-helm/Chart.yaml")
+[ "$alerting_dep" = "$(chart_field hume-alerting version)" ] ||
+  { echo "    hume depends on hume-alerting $alerting_dep, but the chart here is $(chart_field hume-alerting version)" >&2; exit 1; }
+# the chart's MAJOR.MINOR is the Hume line it deploys
+case "$(chart_field hume-helm version)" in
+  "$HUME_LINE".*) ;;
+  *) echo "    chart version $(chart_field hume-helm version) is not on the Hume $HUME_LINE line" >&2; exit 1 ;;
+esac
+
+# fill_versions FILE: print the path of FILE with the version placeholders replaced
+fill_versions() {
+  local dest="$WORK/values-$(basename "$1")"
+  sed -e "s/@HUME_LINE@/$HUME_LINE/g" -e "s/@HUME_OTHER_LINE@/$HUME_OTHER_LINE/g" "$1" >"$dest"
+  echo "$dest"
+}
 
 cp -R "$ROOT/hume-alerting" "$ROOT/hume-helm" "$WORK/"
 rm -rf "$WORK/hume-alerting/charts" "$WORK/hume-helm/charts"
@@ -68,13 +100,21 @@ fi
 echo "==> hume-alerting (defaults)"
 helm lint "$WORK/hume-alerting" >/dev/null
 helm template t "$WORK/hume-alerting" >/dev/null
+echo "==> hume-alerting (global.humeVersion)"
+out=$(helm template t "$WORK/hume-alerting" --set global.humeVersion="$HUME_LINE.99")
+for img in hume-alerting-controller hume-alerting-operator; do
+  grep -qF "$img:$HUME_LINE.99\"" <<<"$out" || { echo "    $img does not follow global.humeVersion" >&2; exit 1; }
+done
+if helm template t "$WORK/hume-alerting" --set global.humeVersion="$HUME_OTHER_LINE.0" >/dev/null 2>&1; then
+  echo "    hume-alerting accepted Hume $HUME_OTHER_LINE.0, from another line" >&2; exit 1
+fi
 
 failed=0
 # check LABEL [VALUES_FILE]
 check() {
   local label=$1 file=${2:-}
   local out="$WORK/rendered.yaml" args=() expect
-  [ -n "$file" ] && args=(-f "$file")
+  [ -n "$file" ] && file=$(fill_versions "$file") && args=(-f "$file")
   echo "==> hume-helm ($label)"
 
   # a file with "# expect-fail:" lines must fail to render, with each message in the error

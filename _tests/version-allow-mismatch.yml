@@ -1,0 +1,5 @@
+# allowVersionMismatch lets a version from another line through.
+# expect-text: hume-core/hume-api:@HUME_OTHER_LINE@.0"
+global:
+  humeVersion: "@HUME_OTHER_LINE@.0"
+  allowVersionMismatch: true

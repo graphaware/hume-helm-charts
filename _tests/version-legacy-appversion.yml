@@ -1,0 +1,5 @@
+# The deprecated top-level appVersion still sets every Hume image when global.humeVersion is empty.
+# expect-text: hume-core/hume-api:@HUME_LINE@.98"
+# expect-text: hume-core/hume-web:@HUME_LINE@.98"
+# expect-text: app.kubernetes.io/version: "@HUME_LINE@.98"
+appVersion: "@HUME_LINE@.98"

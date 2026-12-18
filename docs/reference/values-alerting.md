@@ -12,6 +12,8 @@ Legend: **Required** = must be set · **Prod** = default is unsafe for productio
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
+| `global.humeVersion` | string | `""` | Hume version for the controller and operator images. Empty = chart `appVersion`. When bundled, set it in the `hume-helm` values as `global.humeVersion` (not under `hume-alerting:`): it applies to both charts. |
+| `global.allowVersionMismatch` | bool | `false` | Accept a `global.humeVersion` from another MAJOR.MINOR line. Unsupported. |
 | `replicaCount` | int | `1` | Default replica count (used as fallback for controller and operator). |
 | `imagePullSecrets` | list | `[{name: graphaware-docker-creds}]` | Registry pull secret. Must exist in the namespace. |
 | `humeAlertingControllerBaseRepository` | string | `"docker.graphaware.com/hume-alerting/"` | Base image repository for the controller. Trailing slash required. |
@@ -111,7 +113,7 @@ The Controller evaluates alert rules and routes results to the Operator.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `controller.image.name` | string | `"hume-alerting-controller"` | Image name. |
-| `controller.image.tag` | string | `""` | Image tag. Defaults to chart `appVersion`. |
+| `controller.image.tag` | string | `""` | Image tag. Empty = `global.humeVersion`, else chart `appVersion`. |
 | `controller.deployment.replicas` | string | `""` | Replica count. Empty = 1. |
 | `controller.logging_format` | string | `"json"` | Log format: `json` or `plain`. |
 | `controller.remoteEventsEnabled` | string | `"true"` | Enable remote event processing. |
@@ -164,7 +166,7 @@ The Operator receives processed alerts from the Controller and dispatches notifi
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `operator.image.name` | string | `"hume-alerting-operator"` | Image name. |
-| `operator.image.tag` | string | `""` | Image tag. Defaults to chart `appVersion`. |
+| `operator.image.tag` | string | `""` | Image tag. Empty = `global.humeVersion`, else chart `appVersion`. |
 | `operator.image.pullPolicy` | string | `"Always"` | Image pull policy. |
 | `operator.deployment.replicas` | string | `""` | Replica count. |
 | `operator.logging_format` | string | `"json"` | Log format: `json` or `plain`. |

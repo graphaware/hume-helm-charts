@@ -13,6 +13,7 @@ This documentation covers everything you need to deploy and operate Hume on Kube
 | I want to understand what gets deployed | [Architecture Overview](getting-started/architecture.md) |
 | I want to run Hume locally in minutes | [Quick Start](getting-started/quick-start.md) |
 | I'm deploying to a real cluster | [Prerequisites](getting-started/prerequisites.md) → [Basic Installation](installation/basic-installation.md) |
+| I need a specific Hume patch version | [Hume Versions](installation/versions.md) |
 | I'm upgrading from a previous version | [Upgrade Guide](installation/upgrade-guide.md) |
 | I need to connect to an existing database | [Databases](configuration/databases.md) |
 | I'm setting up SSO | [Authentication](configuration/authentication.md) |
@@ -35,6 +36,7 @@ This documentation covers everything you need to deploy and operate Hume on Kube
 | Page | Description |
 |---|---|
 | [Basic Installation](installation/basic-installation.md) | Full install walkthrough with verification steps |
+| [Hume Versions](installation/versions.md) | Which chart deploys which Hume version, and how to run a specific Hume patch |
 | [Upgrade Guide](installation/upgrade-guide.md) | Version-by-version upgrade notes, including breaking changes |
 
 ### Configuration
