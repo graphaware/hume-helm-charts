@@ -144,7 +144,7 @@ This sets Web, API, Orchestra, EventStore, Media, Maestro and, when enabled, the
 
 Things to know:
 
-- **Use `global.humeVersion`, not one `image.tag` per component.** Per-component tags (often repeated with a YAML anchor) miss components added in later releases and cannot be overridden from a second values file or `--set`. Keep `<component>.image.tag` for running one component on a different build, such as a hotfix image; it wins over `global.humeVersion`.
+- **Use `global.humeVersion`, not one `image.tag` per component.** Per-component tags (often repeated with a YAML anchor) miss components added in later releases and cannot be overridden from a second values file or `--set`. Keep `<component>.image.tag` for running one component on a different build, such as a hotfix or preview image: it wins over `global.humeVersion`, accepts any tag, and stays in force through upgrades until you remove it.
 - **Other release lines are refused.** A 3.3 chart fails to render with `humeVersion: "3.4.0"`, because its templates are written for Hume 3.3. Install a 3.4 chart instead.
 - **A pinned version survives chart upgrades.** Upgrading the chart keeps your `humeVersion`; the install notes say when a version is pinned. Update or remove it when you want the chart's newer default.
 - **`helm list` does not show the version you run.** Its `APP VERSION` is the chart's default. Check the pods: `kubectl get pods -n hume -L app.kubernetes.io/version`.
