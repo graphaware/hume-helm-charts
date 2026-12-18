@@ -1,0 +1,5 @@
+# A Hume version from another MAJOR.MINOR line is refused.
+# expect-fail: deploys Hume @HUME_LINE@.x only
+# expect-fail: global.allowVersionMismatch
+global:
+  humeVersion: "@HUME_OTHER_LINE@.0"

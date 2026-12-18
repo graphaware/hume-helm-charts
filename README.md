@@ -17,7 +17,7 @@ This repository contains the official Helm charts for deploying Hume on Kubernet
 
 > Neo4j is **not** included in the chart. You must provision it separately.
 
-> **Chart version:** the commands below install `3.3.0`, which deploys Hume 3.3. Upgrading from an earlier chart? Read the [upgrade notes](docs/installation/upgrade-guide.md#v330) first: Maestro users must make changes before upgrading. Always use a released version (no `-dev`/`-SNAPSHOT` suffix): `-dev` charts are development builds published from `main`.
+> **Chart version:** the commands below install `3.3.0`, which deploys Hume 3.3 (see [Hume versions](#hume-versions)). Upgrading from an earlier chart? Read the [upgrade notes](docs/installation/upgrade-guide.md#v330) first: Maestro users must make changes before upgrading. Always use a released version (no `-dev`/`-SNAPSHOT` suffix): `-dev` charts are development builds published from `main`.
 
 ---
 
@@ -94,6 +94,7 @@ The full documentation lives in [`docs/`](./docs/index.md).
 | Set up SSO with Keycloak | [Authentication](docs/configuration/authentication.md) |
 | Enable LLM integration | [Maestro](docs/optional-services/maestro.md) |
 | Enable alerting | [Alerting](docs/optional-services/alerting.md) |
+| Choose a chart, or run a specific Hume patch | [Hume versions](#hume-versions) → [Versions guide](docs/installation/versions.md) |
 | Upgrade from a previous version | [Upgrade Guide](docs/installation/upgrade-guide.md) |
 | Set up monitoring with Prometheus | [Monitoring](docs/production/monitoring.md) |
 | Diagnose a broken deployment | [Troubleshooting](docs/operations/troubleshooting.md) |
@@ -118,6 +119,37 @@ helm upgrade hume oci://docker.graphaware.com/public/hume --version 3.3.0 -n hum
 # Uninstall (PVCs are retained)
 helm uninstall hume -n hume
 ```
+
+---
+
+## Hume versions
+
+**Chart `X.Y.*` deploys Hume `X.Y.*`.** The chart's MAJOR.MINOR is the Hume release line. Its PATCH is the chart's own: it moves when the chart changes, not when Hume ships a patch. Chart 3.3.8 deploying Hume 3.3.1 by default is normal: 3.3.1 is the latest Hume 3.3 patch that chart was tested with.
+
+So you never need a compatibility table. Pick the latest chart of your Hume line, and choose the Hume patch in your values if the default is not the one you want:
+
+| You want | Install | Set in your values |
+|---|---|---|
+| The latest tested Hume 3.3 | The latest 3.3.x chart | Nothing |
+| A specific Hume 3.3 patch, e.g. 3.3.1 | The latest 3.3.x chart | `global.humeVersion: "3.3.1"` |
+
+**Set the version once, for every component:**
+
+```yaml
+global:
+  humeVersion: "3.3.1"
+```
+
+This sets Web, API, Orchestra, EventStore, Media, Maestro and, when enabled, the Alerting controller and operator. If the chart is a dependency of your own chart, put `global` at the top level of your values, not under `hume:`; Helm passes it down to both charts.
+
+Things to know:
+
+- **Use `global.humeVersion`, not one `image.tag` per component.** Per-component tags (often repeated with a YAML anchor) miss components added in later releases and cannot be overridden from a second values file or `--set`. Keep `<component>.image.tag` for running one component on a different build, such as a hotfix image; it wins over `global.humeVersion`.
+- **Other release lines are refused.** A 3.3 chart fails to render with `humeVersion: "3.4.0"`, because its templates are written for Hume 3.3. Install a 3.4 chart instead.
+- **A pinned version survives chart upgrades.** Upgrading the chart keeps your `humeVersion`; the install notes say when a version is pinned. Update or remove it when you want the chart's newer default.
+- **`helm list` does not show the version you run.** Its `APP VERSION` is the chart's default. Check the pods: `kubectl get pods -n hume -L app.kubernetes.io/version`.
+
+The top-level `appVersion` value used by earlier charts still works, but is deprecated: rename it to `global.humeVersion`. Details and examples: [Versions guide](docs/installation/versions.md).
 
 ---
 

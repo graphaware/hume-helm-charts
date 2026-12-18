@@ -2,6 +2,14 @@
 # This is a YAML-formatted file.
 # Declare variables to be passed into your templates.
 
+# Hume version to deploy for the controller and operator. Empty = the chart's appVersion.
+# Installed as a subchart of hume, it inherits global.humeVersion from the parent release.
+# Must be on the chart's MAJOR.MINOR line; controller.image.tag and operator.image.tag still win.
+global:
+  humeVersion: ""
+  # Deploy a humeVersion from another MAJOR.MINOR line anyway (unsupported).
+  allowVersionMismatch: false
+
 replicaCount: 1
 humeAlertingControllerBaseRepository: "docker.graphaware.com/hume-alerting/"
 humeAlertingOperatorBaseRepository: "docker.graphaware.com/hume-alerting/"
@@ -56,7 +64,7 @@ azure:
 controller:
   image: 
     name: "hume-alerting-controller"
-    tag: ""
+    tag: ""  # empty = global.humeVersion, else the chart appVersion. Set only to run this one component on another build.
   extraSecrets: []
   deployment:
     replicas: ""
@@ -104,7 +112,7 @@ operator:
   image:
     name: "hume-alerting-operator"
     pullPolicy: "Always"
-    tag: ""
+    tag: ""  # empty = global.humeVersion, else the chart appVersion. Set only to run this one component on another build.
   logging_format: "json"
   maxTransactionRetry: 0
   extraSecrets: []

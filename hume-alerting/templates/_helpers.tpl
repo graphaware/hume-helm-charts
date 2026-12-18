@@ -35,7 +35,7 @@ Common labels
 */}}
 {{- define "hume-alerting.labels" -}}
 app.kubernetes.io/name: {{ include "hume-alerting.fullname" . }}
-app.kubernetes.io/version: {{ default .Chart.AppVersion | quote }}
+app.kubernetes.io/version: {{ include "hume-alerting.versionLabel" . | quote }}
 helm.sh/chart: {{ include "hume-alerting.fullname" . }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 app.kubernetes.io/instance: {{ .Release.Name }}

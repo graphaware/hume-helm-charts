@@ -7,3 +7,22 @@ Please visit {{ .Values.ingress.protocol.scheme }}://{{ .Values.web.app.name }}.
 WARNING: deprecated Maestro values are in use. They still work, but rename them:
 {{ . }}
 {{- end }}
+
+Hume version: {{ include "hume.appVersion" . }}{{ if ne (include "hume.appVersion" .) .Chart.AppVersion }} (overridden: chart {{ .Chart.Version }} defaults to {{ .Chart.AppVersion }}){{ end }}
+{{- if ne (include "hume.appVersion" .) .Chart.AppVersion }}
+This version is pinned in your values. Upgrading the chart will NOT change it: update or remove
+global.humeVersion when you upgrade.
+{{- end }}
+{{- if .Values.global.allowVersionMismatch }}
+WARNING: global.allowVersionMismatch is set. Hume {{ include "hume.appVersion" . }} on chart {{ .Chart.Version }} is unsupported.
+{{- end }}
+{{- if and .Values.appVersion (not .Values.global.humeVersion) }}
+WARNING: the top-level appVersion value is deprecated. Rename it to global.humeVersion.
+{{- end }}
+{{- $tagged := list }}
+{{- range $c := list "web" "api" "orchestra" "eventstore" "media" "maestro" }}
+{{- if (index $.Values $c).image.tag }}{{ $tagged = append $tagged (printf "%s=%s" $c (index $.Values $c).image.tag) }}{{ end }}
+{{- end }}
+{{- with $tagged }}
+Per-component image tags override the Hume version for: {{ join ", " . }}
+{{- end }}

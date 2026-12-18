@@ -10,6 +10,9 @@ Legend: **Required** = must be set before install · **Prod** = default is unsaf
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
+| `global.humeVersion` | string | `""` | Hume version for every Hume image (Web, API, Orchestra, EventStore, Media, Maestro, and Alerting when enabled). Empty = chart `appVersion`. Must be on the chart's MAJOR.MINOR line. See [Hume Versions](../installation/versions.md). |
+| `global.allowVersionMismatch` | bool | `false` | Accept a `global.humeVersion` from another MAJOR.MINOR line. Unsupported. |
+| `appVersion` | string | unset | Deprecated: use `global.humeVersion`. Used only when `global.humeVersion` is empty; does not reach the Alerting chart. |
 | `baseDomain` | string | `""` | Domain suffix for ingress hostnames. e.g. `"example.com"` creates `hume-web.example.com`. Required when `ingress.enabled: true`. |
 | `imagePullSecrets` | list | `[{name: graphaware-docker-creds}]` | Registry secrets. The named secret must exist in the namespace before install. |
 | `imagePullPolicy` | string | `"Always"` | Image pull policy for all Hume images. Use `IfNotPresent` in production. **Prod** |
@@ -69,7 +72,7 @@ Legend: **Required** = must be set before install · **Prod** = default is unsaf
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `api.image.name` | string | `"hume-api"` | Image name. Full image: `humeCoreBaseRepository + api.image.name`. |
-| `api.image.tag` | string | `""` | Image tag. Defaults to chart `appVersion` (3.3.0). |
+| `api.image.tag` | string | `""` | Image tag. Empty = `global.humeVersion`, else chart `appVersion`. Set only to run this component on a different build. |
 | `api.port` | int | `8080` | API port. |
 | `api.service.type` | string | `"NodePort"` | Service type. Use `ClusterIP` when behind an ingress. |
 | `api.deployment.replicas` | string | `""` | Replica count. Empty = 1. |
@@ -152,7 +155,7 @@ Legend: **Required** = must be set before install · **Prod** = default is unsaf
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `web.image.name` | string | `"hume-web"` | Image name. |
-| `web.image.tag` | string | `""` | Image tag. Defaults to chart `appVersion`. |
+| `web.image.tag` | string | `""` | Image tag. Empty = `global.humeVersion`, else chart `appVersion`. Set only to run this component on a different build. |
 | `web.port` | int | `8081` | Web service port. |
 | `web.service.type` | string | `"ClusterIP"` | Service type. |
 | `web.deployment.replicas` | string | `""` | Replica count. Empty = 1. |
@@ -170,7 +173,7 @@ Legend: **Required** = must be set before install · **Prod** = default is unsaf
 |---|---|---|---|
 | `orchestra.enabled` | bool | `true` | Enable Orchestra. |
 | `orchestra.image.name` | string | `"hume-orchestra"` | Image name. |
-| `orchestra.image.tag` | string | `""` | Image tag. Defaults to chart `appVersion`. |
+| `orchestra.image.tag` | string | `""` | Image tag. Empty = `global.humeVersion`, else chart `appVersion`. Set only to run this component on a different build. |
 | `orchestra.port` | int | `8100` | Orchestra service port. |
 | `orchestra.service.type` | string | `"ClusterIP"` | Service type. |
 | `orchestra.deployment.replicas` | string | `""` | Replica count. Empty = 1. Set to `3` for cluster mode. |
@@ -227,7 +230,7 @@ Same pattern as API metrics. See [Monitoring](../production/monitoring.md).
 |---|---|---|---|
 | `eventstore.enabled` | bool | `true` | Enable EventStore. |
 | `eventstore.image.name` | string | `"hume-eventstore"` | Image name. |
-| `eventstore.image.tag` | string | `""` | Image tag. Defaults to chart `appVersion`. |
+| `eventstore.image.tag` | string | `""` | Image tag. Empty = `global.humeVersion`, else chart `appVersion`. Set only to run this component on a different build. |
 | `eventstore.port` | int | `9090` | EventStore API port. |
 | `eventstore.service.type` | string | `"NodePort"` | Service type. Use `ClusterIP` behind ingress. |
 | `eventstore.deployment.replicas` | string | `""` | Replica count. |
@@ -246,7 +249,7 @@ Same pattern as API metrics. See [Monitoring](../production/monitoring.md).
 |---|---|---|---|
 | `media.enabled` | bool | `true` | Enable Media service. |
 | `media.image.name` | string | `"hume-media"` | Image name. |
-| `media.image.tag` | string | `""` | Image tag. Defaults to chart `appVersion`. |
+| `media.image.tag` | string | `""` | Image tag. Empty = `global.humeVersion`, else chart `appVersion`. Set only to run this component on a different build. |
 | `media.port` | int | `8008` | Media API port. |
 | `media.service.type` | string | `"NodePort"` | Service type. |
 | `media.deployment.replicas` | string | `""` | Replica count. |
@@ -315,6 +318,7 @@ Same pattern as API metrics. See [Monitoring](../production/monitoring.md).
 | `maestro.embeddings.azureOpenai.apiKey.secretKeyRef` | string | `""` | Key within that secret. |
 | `maestro.service.type` | string | `"ClusterIP"` | Service type. Only Hume API calls Maestro, so it stays inside the cluster by default. |
 | `maestro.image.name` | string | `"hume-maestro"` | Image name. |
+| `maestro.image.tag` | string | `""` | Image tag. Empty = `global.humeVersion`, else chart `appVersion`. Set only to run this component on a different build. |
 
 ---
 
