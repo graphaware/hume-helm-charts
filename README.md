@@ -6,6 +6,8 @@
 
 This repository contains the official Helm charts for deploying Hume on Kubernetes.
 
+> **Which branch to read:** `main` holds the next chart under development (`-dev` versions); its README and docs can describe options that are not released yet. For the charts and documentation that match your release, use the `support/<major.minor>` branch of your Hume line: `support/3.3` for chart 3.3.x, which deploys Hume 3.3.
+
 ---
 
 ## Prerequisites
