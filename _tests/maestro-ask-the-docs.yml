@@ -1,0 +1,21 @@
+# Ask the Docs against the documentation.ai alias.
+# expect-text: maestro.askthedocs.neo4j.uri: "bolt://neo4j:7687"
+# expect-text: maestro.askthedocs.neo4j.username: "maestro_service_account"
+# expect-text: maestro.askthedocs.neo4j.database: "documentation.ai"
+# expect-text: - name: maestro.askthedocs.neo4j.password
+# expect-no-text: maestro.askthedocs.neo4j.password:
+api:
+  remoteApi:
+    enabled: true
+postgresqlMaestro:
+  enabled: true
+maestro:
+  enabled: true
+  askTheDocs:
+    enabled: true
+    neo4j:
+      uri: bolt://neo4j:7687
+      username: maestro_service_account
+      password:
+        secretKeyName: docs-neo4j
+        secretKeyRef: password

@@ -232,6 +232,88 @@ the intent selector.
 
 ---
 
+## Ask the Docs (optional)
+
+Ask the Docs answers questions about Hume itself. A general-purpose LLM knows nothing about Hume, so Maestro grounds
+its answers in a graph of the Hume User Guide that GraphAware publishes with each Hume release. It is off by default.
+It needs:
+
+- a Neo4j 2026.09+ instance that Maestro can reach (the chart does not deploy one),
+- the documentation graph for your Hume version, loaded into a database behind the `documentation.ai` alias,
+- a read-only account for Maestro on it.
+
+No embedding settings are needed: Ask the Docs uses the embedding model bundled in Maestro.
+
+> **Ask the Docs always appears in the intent selector.** Maestro offers it whether or not it is configured. Without
+> this configuration, every Ask the Docs question fails.
+
+### Prepare Neo4j
+
+Create a read-only role and the service account Maestro uses:
+
+```cypher
+CREATE ROLE docs_reader IF NOT EXISTS;
+CREATE USER maestro_service_account IF NOT EXISTS SET PASSWORD '<password>' CHANGE NOT REQUIRED;
+GRANT ROLE docs_reader TO maestro_service_account;
+```
+
+Load the documentation graph for your Hume version. Neo4j can seed the database straight from the published backup,
+if the instance is allowed to read from `https` seed URIs:
+
+```cypher
+CREATE DATABASE `docs.ai-3.3.0`
+OPTIONS { existingData: 'use', seedURI: 'https://downloads.graphaware.com/neo4j-databases/docs.ai-3.3.0.backup' }
+WAIT;
+```
+
+Without internet access from Neo4j, download the same file and restore it:
+
+```bash
+bin/neo4j-admin database restore --from-path=/path/to/backups/docs.ai-3.3.0.backup docs.ai-3.3.0
+```
+
+Grant the role read access, and point the alias at the database:
+
+```cypher
+GRANT ACCESS ON DATABASE `docs.ai-3.3.0` TO docs_reader;
+GRANT MATCH {*} ON GRAPH `docs.ai-3.3.0` TO docs_reader;
+CREATE OR REPLACE ALIAS `documentation.ai` FOR DATABASE `docs.ai-3.3.0`;
+```
+
+### Configure the chart
+
+```yaml
+maestro:
+  askTheDocs:
+    enabled: true
+    neo4j:
+      uri: 'bolt://neo4j:7687'
+      username: 'maestro_service_account'
+      database: 'documentation.ai'     # the default
+      password:
+        secretKeyName: 'docs-neo4j'
+        secretKeyRef: 'password'
+```
+
+The chart refuses to render Ask the Docs without the URI, username, database and password secret. Connection
+tuning (timeouts, pool size) goes through `maestro.env` as `maestro.askthedocs.neo4j.*` properties.
+
+Answers depend on the user's role. With Keycloak, Maestro reads the roles from the `keycloak.client` client, which
+the chart already sets; users with `ROLE_ADMINISTRATOR` get the data engineer documentation, everyone else the analyst
+documentation. To read the roles from another client, set `maestro.user-type.resource-access-key` in `maestro.env`.
+
+Maestro connects to Neo4j once, at startup. If the database cannot be reached then, Ask the Docs stays unavailable
+until the Maestro pod restarts: `Failed to connect to Neo4j` or `SectionRetriever initialized without Neo4j
+connectivity` in the Maestro logs.
+
+### On each Hume upgrade
+
+The chart needs no change. Load the `docs.ai-<new version>` database as above, grant the role access to it, and run
+`CREATE OR REPLACE ALIAS` to repoint `documentation.ai`. Maestro picks up the new graph on its next query. The old
+database can then be dropped.
+
+---
+
 ## Debug LLM Requests
 
 To log every LLM request and response pair for troubleshooting — **disable in production**:

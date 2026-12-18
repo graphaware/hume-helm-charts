@@ -13,5 +13,14 @@ maestro:
     apiKey:
       secretKeyName: 'my-openai-secret'
       secretKeyRef: 'key'
+  # Ask the Docs: uncomment after loading the documentation graph (see docs/optional-services/maestro.md)
+  # askTheDocs:
+  #   enabled: true
+  #   neo4j:
+  #     uri: 'bolt://neo4j:7687'
+  #     username: 'maestro_service_account'
+  #     password:
+  #       secretKeyName: 'docs-neo4j'
+  #       secretKeyRef: 'password'
 postgresqlMaestro:
   enabled: true

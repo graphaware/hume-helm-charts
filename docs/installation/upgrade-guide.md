@@ -128,6 +128,10 @@ query. The chart wires this automatically and refuses to render Maestro with `ap
   take precedence; `helm upgrade` prints a warning listing the ones still in your values. Rename them when convenient.
 - **Metrics:** `maestro.metrics.serviceMonitor.enabled: true` now creates a ServiceMonitor. Before, it did nothing.
 - **Deep Read** is new and off by default. See [Maestro](../optional-services/maestro.md#deep-read-optional-beta).
+- **Ask the Docs** can now be configured through the chart (`maestro.askTheDocs`), off by default. Maestro offers it
+  in the intent selector either way, and without it every Ask the Docs question fails. If you set
+  `maestro.askthedocs.neo4j.*` through `maestro.env`, move them to `maestro.askTheDocs` and the password to a Secret.
+  See [Maestro](../optional-services/maestro.md#ask-the-docs-optional).
 
 #### Changes for every installation
 

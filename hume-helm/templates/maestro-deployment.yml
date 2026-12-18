@@ -97,6 +97,15 @@ spec:
                   key: {{ .secretKeyRef }}
             {{- end }}
             {{- end }}
+            {{- with (.Values.maestro.askTheDocs | default dict) }}
+            {{- if and .enabled .neo4j.password.secretKeyName .neo4j.password.secretKeyRef }}
+            - name: maestro.askthedocs.neo4j.password
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .neo4j.password.secretKeyName }}
+                  key: {{ .neo4j.password.secretKeyRef }}
+            {{- end }}
+            {{- end }}
             {{- with .Values.maestro.embeddings.azureOpenai.apiKey }}
             {{- if and .secretKeyName .secretKeyRef }}
             - name: maestro.embeddings.azure-openai.api-key

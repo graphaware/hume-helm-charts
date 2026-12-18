@@ -1,0 +1,11 @@
+# Ask the Docs without its Neo4j settings would fail every Ask the Docs question.
+# expect-fail: maestro.askTheDocs.neo4j.uri is required
+api:
+  remoteApi:
+    enabled: true
+postgresqlMaestro:
+  enabled: true
+maestro:
+  enabled: true
+  askTheDocs:
+    enabled: true

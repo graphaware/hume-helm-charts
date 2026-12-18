@@ -37,6 +37,17 @@
 {{- end }}
 {{- end }}
 {{- end }}
+{{- $atd := .Values.maestro.askTheDocs | default dict }}
+{{- if $atd.enabled }}
+{{- range $k := list "uri" "username" "database" }}
+{{- if not (index $atd.neo4j $k) }}
+{{- fail (printf "maestro.askTheDocs.neo4j.%s is required when Ask the Docs is enabled: without it, every Ask the Docs question fails" $k) }}
+{{- end }}
+{{- end }}
+{{- if not (and $atd.neo4j.password.secretKeyName $atd.neo4j.password.secretKeyRef) }}
+{{- fail "maestro.askTheDocs.neo4j.password.secretKeyName and secretKeyRef are required when Ask the Docs is enabled: without a password, every Ask the Docs question fails" }}
+{{- end }}
+{{- end }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -104,6 +115,12 @@ data:
   {{- with $dr.embeddings.model }}
   maestro.deep-read.embeddings.model: {{ . | quote }}
   {{- end }}
+  {{- end }}
+  {{- if $atd.enabled }}
+  # Ask the Docs - the Hume documentation graph; embeddings use Maestro's bundled model
+  maestro.askthedocs.neo4j.uri: {{ $atd.neo4j.uri | quote }}
+  maestro.askthedocs.neo4j.username: {{ $atd.neo4j.username | quote }}
+  maestro.askthedocs.neo4j.database: {{ $atd.neo4j.database | quote }}
   {{- end }}
   # Embedding provider connections, shared by every feature that uses embeddings
   {{- with (.Values.maestro.embeddings.ollama.baseUrl | default $llm.ollamaBaseUrl) }}

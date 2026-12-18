@@ -302,6 +302,12 @@ Same pattern as API metrics. See [Monitoring](../production/monitoring.md).
 | `maestro.deepRead.neo4j.password.secretKeyRef` | string | `""` | Key within that secret. |
 | `maestro.deepRead.embeddings.provider` | string | `"in-process"` | `in-process`, `ollama` or `azure-openai`. Must match the ingestion workflows. |
 | `maestro.deepRead.embeddings.model` | string | `"all-minilm-l6-v2"` | Ollama model or Azure OpenAI deployment name. |
+| `maestro.askTheDocs.enabled` | bool | `false` | Enable Ask the Docs, answers grounded in the Hume documentation graph. Requires the Neo4j settings below. |
+| `maestro.askTheDocs.neo4j.uri` | string | `""` | Bolt URI of the Neo4j 2026.09+ instance holding the documentation graph. |
+| `maestro.askTheDocs.neo4j.username` | string | `""` | Read-only Neo4j account for Maestro. |
+| `maestro.askTheDocs.neo4j.database` | string | `"documentation.ai"` | Database or alias holding the documentation graph. |
+| `maestro.askTheDocs.neo4j.password.secretKeyName` | string | `""` | Secret holding the Neo4j password. |
+| `maestro.askTheDocs.neo4j.password.secretKeyRef` | string | `""` | Key within that secret. |
 | `maestro.embeddings.ollama.baseUrl` | string | `""` | Ollama URL for embeddings. Defaults to `maestro.ollama.baseUrl`. |
 | `maestro.embeddings.azureOpenai.endpoint` | string | `""` | Azure OpenAI endpoint for embeddings. |
 | `maestro.embeddings.azureOpenai.apiVersion` | string | `""` | Azure OpenAI API version (Maestro defaults to `2024-05-01-preview`). |

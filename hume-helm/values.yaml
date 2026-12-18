@@ -358,6 +358,20 @@ maestro:
     embeddings:
       provider: in-process   # in-process, ollama or azure-openai
       model: all-minilm-l6-v2  # Ollama model name or Azure OpenAI deployment name
+  # Ask the Docs answers questions about Hume itself, from the documentation graph GraphAware
+  # publishes with each Hume release. Needs a Neo4j 2026.09+ database seeded from that graph
+  # (see the Maestro docs), reached through the documentation.ai alias.
+  # Maestro offers Ask the Docs in the intent selector even when it is disabled; questions then fail.
+  # Further tuning (timeouts, pool size) goes through maestro.env, as maestro.askthedocs.neo4j.* properties.
+  askTheDocs:
+    enabled: false
+    neo4j:
+      uri: ''        # e.g. bolt://neo4j:7687
+      username: ''   # read-only service account, e.g. maestro_service_account
+      database: documentation.ai   # the alias, repointed to docs.ai-<version> on each Hume upgrade
+      password:
+        secretKeyName: ''
+        secretKeyRef: ''
   # Embedding provider connections, shared by every Maestro feature that uses embeddings.
   embeddings:
     ollama:
